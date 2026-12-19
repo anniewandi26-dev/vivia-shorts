@@ -12,6 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://cdn.coverr.co" />
+  <link rel="preload" as="image" href="hero-bg.jpg" />
   <link rel="preload" as="image" href="https://cdn.coverr.co/videos/coverr-three-friends-talking-together-3237/thumbnail?width=900" />
   <link rel="preload" as="image" href="https://cdn.coverr.co/videos/coverr-dinner-party-7012/thumbnail?width=900" />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,520;9..144,620&amp;family=Outfit:wght@400;500;600;700&amp;display=swap" rel="stylesheet" />
@@ -55,6 +56,19 @@
       background: radial-gradient(ellipse at center, rgba(214, 176, 58, .62) 0%, rgba(92, 68, 12, .28) 36%, transparent 70%);
     }
     header, main, footer { position: relative; z-index: 1; }
+    .hero-stage { position: relative; isolation: isolate; overflow: hidden; }
+    .hero-stage::before {
+      content: "";
+      position: absolute;
+      z-index: 0;
+      inset: 0 0 auto 0;
+      height: min(94vh, 48rem);
+      pointer-events: none;
+      background:
+        linear-gradient(180deg, rgba(7,7,7,.38) 0%, rgba(7,7,7,.68) 46%, rgba(7,7,7,.92) 78%, #070707 100%),
+        url("hero-bg.jpg") center 28% / cover no-repeat;
+    }
+    .hero-stage > * { position: relative; z-index: 1; }
     h1, h2, .poster-title, .lane-title, .serif {
       font-family: Fraunces, "Iowan Old Style", "Palatino Linotype", "Songti SC", "SimSun", serif;
       font-weight: 560;
@@ -176,7 +190,10 @@
       transform: none;
     }
     #preRoll { inset: 0; width: auto; height: 100dvh; background: #000; opacity: 0; pointer-events: none; overflow: hidden; transition: opacity .25s ease; }
-    #adVideo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center center; background: #000; }
+    #adPoster, #adVideo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center center; background: #000; }
+    #adPoster { z-index: 0; }
+    #adVideo { z-index: 1; background: transparent; }
+    #preRoll.ad-fallback #adVideo { opacity: 0; }
     #adSound .icon-on { display: block; }
     #adSound .icon-off { display: none; }
     #adSound.is-muted .icon-on { display: none; }
@@ -191,33 +208,16 @@
     #gate.is-open .gate-panel { opacity: 1; transform: none; }
     #gateBar { width: 100%; height: 100%; background: #E6C34A; transform: scaleX(0); transform-origin: left; will-change: transform; }
     #intro, #notice { opacity: 0; pointer-events: none; transition: opacity .2s ease; }
-    #intro[hidden], #notice[hidden], #safariGate[hidden] { display: none !important; }
-    #intro.is-open, #notice.is-open, #safariGate.is-open { opacity: 1; pointer-events: auto; }
-    .intro-panel, .notice-panel, .safari-panel { opacity: 0; transform: translateY(10px) scale(.985); transition: opacity .2s ease, transform .2s ease; }
-    #intro.is-open .intro-panel, #notice.is-open .notice-panel, #safariGate.is-open .safari-panel { opacity: 1; transform: none; }
-    #safariGate { opacity: 0; pointer-events: none; transition: opacity .2s ease; }
-    .safari-panel { max-height: min(92dvh, 680px); overflow: auto; }
-    .safari-photo { position: relative; height: 168px; background: #1C1C1C; }
-    .safari-photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 40%; }
-    .safari-photo::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(to top, rgba(18,18,18,.72) 0%, rgba(18,18,18,.08) 58%, transparent 100%);
-      pointer-events: none;
-    }
-    .safari-photo-label {
-      position: absolute;
-      z-index: 1;
-      inset-inline: 1rem;
-      bottom: .75rem;
-      color: #fff;
-      font-size: .82rem;
-      font-weight: 650;
-    }
-    @media (min-width: 640px) { .safari-photo { height: 196px; } }
+    #intro[hidden], #notice[hidden] { display: none !important; }
+    #intro.is-open, #notice.is-open { opacity: 1; pointer-events: auto; }
+    .intro-panel, .notice-panel { opacity: 0; transform: translateY(10px) scale(.985); transition: opacity .2s ease, transform .2s ease; }
+    #intro.is-open .intro-panel, #notice.is-open .notice-panel { opacity: 1; transform: none; }
     #introBar, #noticeBar { width: 100%; height: 100%; background: #E6C34A; transform: scaleX(0); transform-origin: left; }
-    #noticeEnter:disabled { cursor: not-allowed; background: #2A2A2A; color: #C8C8C8; }
+    #noticeEnter:disabled, #gateSkip:disabled { cursor: not-allowed; background: #2A2A2A; color: #C8C8C8; }
+    .gate-lock { display: grid; width: 3.5rem; height: 3.5rem; place-items: center; border-radius: 999px; background: #E6C34A; color: #1A1404; }
+    .gate-lock[hidden] { display: none !important; }
+    #gate.is-locked #gateSeconds { display: none; }
+    #gate.is-locked #gateStatusText { color: #F5F5F4; font-weight: 650; }
     .intro-panel, .notice-panel { max-height: min(92dvh, 680px); overflow: auto; }
     .intro-photo, .notice-photo { position: relative; height: 168px; background: #1C1C1C; }
     .intro-photo img, .notice-photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 40%; }
@@ -242,7 +242,7 @@
     html[dir="rtl"] #introBar, html[dir="rtl"] #noticeBar { transform-origin: right; }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
-      html.i18n-ready body, .card-in, #langList, #mobilePanel, #gate, .gate-panel, #intro, .intro-panel, #notice, .notice-panel, #safariGate, .safari-panel, #preRoll, #adLine, #adKicker, .poster-img, .zoom-img, .btn-press, .lift { animation: none !important; transition: none !important; }
+      html.i18n-ready body, .card-in, #langList, #mobilePanel, #gate, .gate-panel, #intro, .intro-panel, #notice, .notice-panel, #preRoll, #adLine, #adKicker, .poster-img, .zoom-img, .btn-press, .lift { animation: none !important; transition: none !important; }
     }
   </style>
 </head>
@@ -296,7 +296,7 @@
   </header>
 
   <main id="main">
-    <section class="bg-transparent">
+    <section class="hero-stage bg-transparent">
       <div class="mx-auto max-w-3xl px-5 pb-4 pt-12 text-center sm:pt-16">
         <div class="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-[#E6C34A] text-lg font-semibold tracking-tight text-[#1A1404] shadow-[0_0_48px_rgba(230,195,74,.35)]" translate="no">VS</div>
         <p class="mt-10 text-xs font-semibold uppercase tracking-[0.2em] text-[#E6C34A]"><span aria-hidden="true">— </span><span data-i18n="heroKicker">Western short dramas</span></p>
@@ -509,26 +509,9 @@
     <p class="border-t border-white/10 px-4 py-4 text-center text-xs text-[#8E8E8E]" data-i18n="footerCopy">© 2026 VIVIA SHORTS. All rights reserved.</p>
   </footer>
 
-  <p id="safariHiddenNote" hidden data-i18n="safariNote">After this page is opened in Safari, the site can run normally.</p>
-
-  <div id="safariGate" class="fixed inset-0 z-[95] flex items-end justify-center p-3 sm:items-center sm:p-6" hidden aria-hidden="true">
-    <div class="absolute inset-0 bg-black/75 backdrop-blur-[2px]"></div>
-    <div class="safari-panel relative w-full max-w-[420px] overflow-hidden rounded-[28px] border border-[#E6C34A]/75 bg-[#121212] shadow-2xl" role="dialog" aria-modal="true" aria-labelledby="safariHeading">
-      <div class="safari-photo">
-        <img id="safariImg" src="https://cdn.coverr.co/videos/coverr-three-friends-talking-together-3237/thumbnail?width=900" alt="Tonight's short drama, best viewed in Safari" width="900" height="506" />
-        <p class="safari-photo-label"><span class="ep-pill">SP 12</span> <span data-i18n="v1Title">The Third Chair</span></p>
-      </div>
-      <div class="p-5 sm:p-6">
-        <p class="text-xs font-semibold uppercase tracking-[0.18em] text-[#E6C34A]" data-i18n="safariKicker">Safari</p>
-        <h2 id="safariHeading" class="mt-2 text-[1.85rem] leading-tight text-white sm:text-4xl" data-i18n="safariTitle">Open this page in Safari.</h2>
-        <p class="mt-3 text-sm leading-relaxed text-[#C8C8C8]" data-i18n="safariBody">Opening this page in Safari makes the controls easier to use and the colors richer.</p>
-        <button id="safariOpen" type="button" class="btn-press mt-5 inline-flex h-12 w-full items-center justify-center rounded-full bg-[#E6C34A] text-sm font-semibold text-[#1A1404]" data-i18n="safariOpen">Open in Safari</button>
-      </div>
-    </div>
-  </div>
-
   <div id="preRoll" class="fixed inset-0 z-[90]" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="adKicker">
-    <video id="adVideo" playsinline muted autoplay preload="auto"></video>
+    <img id="adPoster" src="ad-poster.jpg" alt="" />
+    <video id="adVideo" playsinline webkit-playsinline muted autoplay preload="auto" poster="ad-poster.jpg"></video>
     <div class="absolute inset-x-0 top-0 z-10 flex items-center justify-between px-3 pt-3 text-white">
       <p class="rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide"><span id="adLabel">Ad</span><span id="adSecondsLabel" class="sr-only">30</span></p>
       <button id="adSound" type="button" class="is-muted btn-press grid h-9 w-9 place-items-center rounded-full bg-black/45 text-white ring-1 ring-white/35" aria-label="Turn sound on">
@@ -594,10 +577,10 @@
   </div>
 
   <div id="gate" class="fixed inset-0 z-[80] flex items-end justify-center p-3 sm:items-center sm:p-6" aria-hidden="true" inert>
-    <button type="button" class="absolute inset-0 bg-[#0F172A]/45 backdrop-blur-[2px]" data-cancel tabindex="-1" data-i18n-aria="ariaClose"></button>
-    <div class="gate-panel relative w-full max-w-[460px] rounded-[28px] bg-[#101010] p-5 shadow-2xl ring-1 ring-black/5 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="gateHeading">
-      <p class="text-xs font-semibold tracking-[0.14em] text-[#E6C34A]" data-i18n="modalEyebrow">Playback connection</p>
-      <h2 id="gateHeading" class="mt-1 text-3xl tracking-tight text-white" data-i18n="modalTitle">Connecting to the player</h2>
+    <button type="button" class="absolute inset-0 bg-black/70 backdrop-blur-[2px]" data-cancel tabindex="-1" data-i18n-aria="ariaClose"></button>
+    <div class="gate-panel relative w-full max-w-[460px] rounded-[28px] border border-[#E6C34A]/75 bg-[#121212] p-5 shadow-2xl sm:p-6" role="dialog" aria-modal="true" aria-labelledby="gateHeading">
+      <p class="text-xs font-semibold tracking-[0.14em] text-[#E6C34A]" data-i18n="modalEyebrow">Membership</p>
+      <h2 id="gateHeading" class="mt-1 text-3xl tracking-tight text-white" data-i18n="modalTitle">Membership required</h2>
       <div class="mt-4 flex gap-3">
         <div class="relative h-[4.5rem] w-28 shrink-0 overflow-hidden rounded-2xl bg-[#1C1C1C]">
           <img id="gateImg" alt="" width="320" height="180" class="h-full w-full object-cover" />
@@ -609,18 +592,21 @@
       </div>
       <div class="mt-5 flex items-center gap-4">
         <p id="gateSeconds" class="w-14 text-5xl font-semibold tabular-nums tracking-tight text-[#F5F5F4]" aria-hidden="true">5</p>
+        <div id="gateLock" class="gate-lock" hidden aria-hidden="true">
+          <svg viewBox="0 0 24 24" class="h-7 w-7"><path fill="currentColor" d="M17 9h-1V7a4 4 0 0 0-8 0v2H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2zm-7-2a2 2 0 1 1 4 0v2h-4V7zm3 9.7V18h-2v-1.3a1.5 1.5 0 1 1 2 0z"/></svg>
+        </div>
         <p id="gateCountText" class="text-sm leading-relaxed text-[#C8C8C8]" aria-live="polite"></p>
       </div>
       <div id="gateBarWrap" class="mt-4 h-1.5 overflow-hidden rounded-full bg-[#242424]" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
         <div id="gateBar"></div>
       </div>
       <p class="mt-4 flex items-start gap-2 text-sm leading-relaxed text-[#C8C8C8]">
-        <svg class="mt-0.5 h-4 w-4 shrink-0 text-[#E6C34A]" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M10 1.6a8.4 8.4 0 1 0 .01 16.8A8.4 8.4 0 0 0 10 1.6zm3.7 6.05-4.35 5.15a.85.85 0 0 1-1.28.06L6.3 10.8a.85.85 0 1 1 1.22-1.18l1.22 1.26 3.72-4.4a.85.85 0 1 1 1.24 1.16z"/></svg>
-        <span data-i18n="modalStatus">Secure link check complete. You will be taken to the playback page.</span>
+        <svg id="gateStatusIcon" class="mt-0.5 h-4 w-4 shrink-0 text-[#E6C34A]" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17 9h-1V7a4 4 0 0 0-8 0v2H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2zm-7-2a2 2 0 1 1 4 0v2h-4V7zm3 9.7V18h-2v-1.3a1.5 1.5 0 1 1 2 0z"/></svg>
+        <span id="gateStatusText" data-i18n="modalStatus">Membership is required to unlock.</span>
       </p>
       <div class="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-2">
-        <button id="gateSkip" type="button" class="btn-press order-1 inline-flex min-h-11 items-center justify-center rounded-full bg-[#E6C34A] px-3 py-2.5 text-center text-sm font-semibold leading-tight text-[#1A1404] hover:bg-[#F3D56A] sm:order-2" data-i18n="modalSkip">Skip the wait, continue</button>
-        <button id="gateCancel" type="button" class="btn-press order-2 inline-flex min-h-11 items-center justify-center rounded-full px-3 py-2.5 text-center text-sm font-semibold leading-tight text-[#F5F5F4] ring-1 ring-white/15 sm:order-1" data-cancel data-i18n="modalCancel">Cancel and return</button>
+        <button id="gateSkip" type="button" class="btn-press order-1 inline-flex min-h-11 items-center justify-center rounded-full bg-[#E6C34A] px-3 py-2.5 text-center text-sm font-semibold leading-tight text-[#1A1404] hover:bg-[#F3D56A] sm:order-2" data-i18n="modalSkip" disabled>Please wait 5 seconds</button>
+        <button id="gateCancel" type="button" class="btn-press order-2 inline-flex min-h-11 items-center justify-center rounded-full px-3 py-2.5 text-center text-sm font-semibold leading-tight text-[#F5F5F4] ring-1 ring-white/15 sm:order-1" data-cancel data-i18n="modalCancel">Return</button>
       </div>
     </div>
   </div>
@@ -628,7 +614,7 @@
   <script id="app">
     /**
      * 只改这里即可更换跳转地址和读秒时长。
-     * countdownSeconds：短片跳转前的读秒，可改为 3、5、8、10。0 表示立即跳转。
+     * countdownSeconds：点击短剧后会员提示弹窗的等待秒数，默认 5。0 表示不用等待。
      * adSeconds：进入主页时先播广告片的秒数，默认 30。0 表示不播。
      * introSeconds：广告结束后的短视频提示弹窗，默认 4。0 表示不弹。
      * noticeSeconds：提示之后的播报弹窗，必须等满的秒数，默认 5。0 表示不弹。
@@ -855,10 +841,10 @@
         guide2Title: "Links are checked", guide2Body: "Every outbound address is reviewed for availability before it is offered here.",
         guide3Title: "Time and credit", guide3Body: "Leave when you have had enough, and leave the authorship with the person who made the film.",
         standardsBody: "This platform selects Western short dramas with a scene you can follow. Every external link is checked for availability. Please watch at a reasonable pace and respect the original creator's copyright.",
-        modalEyebrow: "Countdown redirect", modalTitle: "Connecting to the short-video player",
-        modalStatus: "Secure link check complete. You will be taken to the playback page.",
-        modalCountdown: "Taking you to the video page in {s} seconds...",
-        modalSkip: "Skip the wait, continue", modalCancel: "Cancel and return",
+        modalEyebrow: "Membership", modalTitle: "Membership required",
+        modalStatus: "Membership is required to unlock.",
+        modalCountdown: "Please wait {s} seconds", modalReady: "You can return now.",
+        modalSkip: "I understand", modalCancel: "Return",
         footerNote: "VIVIA SHORTS is an editorial guide to Western short dramas. Playback happens on the destination page.",
         footerCopy: "© 2026 VIVIA SHORTS. All rights reserved.",
         ariaLang: "Choose language", ariaMenu: "Open menu", ariaClose: "Close",
@@ -870,10 +856,6 @@
         v6Title: "After Midnight", v6Desc: "One phone call leaves two people standing in an apartment doorway.",
         v7Title: "Block Eleven", v7Desc: "The taxi stops at an old address. The driver remembers the door better than the passenger.",
         v8Title: "Hold the Line", v8Desc: "A night-shift call takes a sentence that should never have been recorded.",
-        safariKicker: "Safari", safariTitle: "Open this page in Safari.",
-        safariBody: "Opening this page in Safari makes the controls easier to use and the colors richer.",
-        safariNote: "After this page is opened in Safari, the site can run normally.",
-        safariOpen: "Open in Safari", safariImageAlt: "Tonight's short drama, best viewed in Safari",
         emptyGrid: "Nothing in this channel yet."
       },
       "zh-CN": {
@@ -947,10 +929,10 @@
         guide2Title: "链接经过核验", guide2Body: "每条对外地址在放出之前，都会先核对能否打开。",
         guide3Title: "时间与署名", guide3Body: "看够了就离开，并把作者的名字留在作品上。",
         standardsBody: "平台挑选故事清楚的欧美短剧，所有外部跳转链接均经过可用性核验；建议合理安排观看时间，尊重原创作者版权。",
-        modalEyebrow: "倒计时读秒跳转", modalTitle: "正在连接短视频播放节点",
-        modalStatus: "安全链路检测完成，即将为您跳转至播放页面。",
-        modalCountdown: "将在 {s} 秒后为您跳转至视频播放页面...",
-        modalSkip: "跳过等待，立即前往", modalCancel: "取消返回",
+        modalEyebrow: "会员", modalTitle: "需要会员",
+        modalStatus: "需要会员才能解锁。",
+        modalCountdown: "请等待 {s} 秒", modalReady: "五秒已到，可以返回。",
+        modalSkip: "我知道了", modalCancel: "返回",
         footerNote: "VIVIA SHORTS 是一份欧美短剧的编辑向导。实际播放在目标页面进行。",
         footerCopy: "© 2026 VIVIA SHORTS. 保留所有权利。",
         ariaLang: "选择语言", ariaMenu: "打开菜单", ariaClose: "关闭",
@@ -962,10 +944,6 @@
         v6Title: "午夜之后", v6Desc: "一通电话，把两个人留在公寓门口。",
         v7Title: "十一街区", v7Desc: "出租车停在老地址，司机比乘客更记得那扇门。",
         v8Title: "先别挂", v8Desc: "夜班接线，一句不该说的话被录了下来。",
-        safariKicker: "Safari", safariTitle: "请用 Safari 打开此页。",
-        safariBody: "使用Safari浏览器打开此页面可以更有效的操作以及更附加彩色观感。",
-        safariNote: "此页面在Safari浏览器中打开后，网站即可正常运行。",
-        safariOpen: "使用Safari浏览器打开", safariImageAlt: "今晚的短剧，建议用 Safari 观看",
         emptyGrid: "这个题材里暂时没有短剧。"
       },
       "zh-TW": {
@@ -1039,10 +1017,10 @@
         guide2Title: "連結經過核驗", guide2Body: "每條對外網址在放出之前，都會先核對能否開啟。",
         guide3Title: "時間與署名", guide3Body: "看夠了就離開，並把作者的名字留在作品上。",
         standardsBody: "平台挑選故事清楚的歐美短劇，所有外部跳轉連結均經過可用性核驗；建議合理安排觀看時間，尊重原創作者版權。",
-        modalEyebrow: "倒數讀秒跳轉", modalTitle: "正在連接短片播放節點",
-        modalStatus: "安全鏈路檢測完成，即將為您跳轉至播放頁面。",
-        modalCountdown: "將在 {s} 秒後為您跳轉至影片播放頁面...",
-        modalSkip: "跳過等待，立即前往", modalCancel: "取消返回",
+        modalEyebrow: "會員", modalTitle: "需要會員",
+        modalStatus: "需要會員才能解鎖。",
+        modalCountdown: "請等待 {s} 秒", modalReady: "五秒已到，可以返回。",
+        modalSkip: "我知道了", modalCancel: "返回",
         footerNote: "VIVIA SHORTS 是一份歐美短劇的編輯嚮導。實際播放在目標頁面進行。",
         footerCopy: "© 2026 VIVIA SHORTS. 保留所有權利。",
         ariaLang: "選擇語言", ariaMenu: "開啟選單", ariaClose: "關閉",
@@ -1054,10 +1032,6 @@
         v6Title: "午夜之後", v6Desc: "一通電話，把兩個人留在公寓門口。",
         v7Title: "十一街區", v7Desc: "計程車停在舊地址，司機比乘客更記得那扇門。",
         v8Title: "先別掛", v8Desc: "夜班接線，一句不該說的話被錄了下來。",
-        safariKicker: "Safari", safariTitle: "請用 Safari 打開此頁。",
-        safariBody: "使用Safari瀏覽器打開此頁面可以更有效的操作以及更附加彩色觀感。",
-        safariNote: "此頁面在Safari瀏覽器中打開後，網站即可正常運行。",
-        safariOpen: "使用Safari瀏覽器打開", safariImageAlt: "今晚的短劇，建議用 Safari 觀看",
         emptyGrid: "這個題材裡暫時沒有短劇。"
       },
       ms: {
@@ -1109,10 +1083,10 @@
         guide2Title: "Pautan disemak", guide2Body: "Setiap alamat keluar disemak ketersediaannya sebelum ditawarkan di sini.",
         guide3Title: "Masa dan kredit", guide3Body: "Berhenti apabila sudah cukup, dan biarkan nama pembuat kekal pada karyanya.",
         standardsBody: "Platform ini memilih drama pendek Barat dengan babak yang boleh diikuti. Setiap pautan luar disemak ketersediaannya. Sila tonton pada kadar yang munasabah dan hormati hak cipta pencipta asal.",
-        modalEyebrow: "Lencongan kiraan detik", modalTitle: "Menyambung ke pemain video pendek",
-        modalStatus: "Semakan pautan selamat selesai. Anda akan dibawa ke halaman main balik.",
-        modalCountdown: "Anda akan dibawa ke halaman video dalam {s} saat...",
-        modalSkip: "Langkau menunggu, teruskan", modalCancel: "Batal dan kembali",
+        modalEyebrow: "Keahlian", modalTitle: "Perlu ahli",
+        modalStatus: "Perlu ahli untuk membuka kunci.",
+        modalCountdown: "Sila tunggu {s} saat", modalReady: "Lima saat sudah tamat, anda boleh kembali.",
+        modalSkip: "Saya faham", modalCancel: "Kembali",
         footerNote: "VIVIA SHORTS ialah panduan editorial untuk drama pendek Barat. Main balik berlaku di halaman destinasi.",
         footerCopy: "© 2026 VIVIA SHORTS. Hak cipta terpelihara.",
         ariaLang: "Pilih bahasa", ariaMenu: "Buka menu", ariaClose: "Tutup",
@@ -1124,10 +1098,6 @@
         v6Title: "Selepas Tengah Malam", v6Desc: "Satu panggilan meninggalkan dua orang berdiri di pintu pangsapuri.",
         v7Title: "Blok Sebelas", v7Desc: "Teksi berhenti di alamat lama. Pemandu lebih ingat pintu itu daripada penumpang.",
         v8Title: "Jangan Letak", v8Desc: "Panggilan syif malam merakam ayat yang tidak sepatutnya dirakam.",
-        safariKicker: "Safari", safariTitle: "Buka halaman ini dalam Safari.",
-        safariBody: "Membuka halaman ini dalam Safari menjadikan kawalan lebih mudah dan warna lebih kaya.",
-        safariNote: "Selepas halaman ini dibuka dalam Safari, laman boleh berjalan seperti biasa.",
-        safariOpen: "Buka dalam Safari", safariImageAlt: "Drama pendek malam ini, lebih baik ditonton dalam Safari",
         emptyGrid: "Belum ada drama dalam saluran ini."
       },
       id: {
@@ -1179,10 +1149,10 @@
         guide2Title: "Tautan diperiksa", guide2Body: "Setiap alamat keluar diperiksa ketersediaannya sebelum ditawarkan di sini.",
         guide3Title: "Waktu dan kredit", guide3Body: "Berhenti saat sudah cukup, dan biarkan nama pembuat tetap pada karyanya.",
         standardsBody: "Platform ini memilih drama pendek Barat dengan adegan yang bisa diikuti. Setiap tautan luar diperiksa ketersediaannya. Harap menonton dengan wajar dan hormati hak cipta pembuat aslinya.",
-        modalEyebrow: "Pengalihan hitung mundur", modalTitle: "Menghubungkan ke pemutar video pendek",
-        modalStatus: "Pemeriksaan tautan aman selesai. Anda akan dibawa ke halaman pemutaran.",
-        modalCountdown: "Anda akan dibawa ke halaman video dalam {s} detik...",
-        modalSkip: "Lewati tunggu, lanjutkan", modalCancel: "Batal dan kembali",
+        modalEyebrow: "Keanggotaan", modalTitle: "Perlu anggota",
+        modalStatus: "Perlu anggota untuk membuka kunci.",
+        modalCountdown: "Harap tunggu {s} detik", modalReady: "Lima detik sudah selesai, Anda bisa kembali.",
+        modalSkip: "Saya mengerti", modalCancel: "Kembali",
         footerNote: "VIVIA SHORTS adalah panduan editorial untuk drama pendek Barat. Pemutaran terjadi di halaman tujuan.",
         footerCopy: "© 2026 VIVIA SHORTS. Hak cipta dilindungi.",
         ariaLang: "Pilih bahasa", ariaMenu: "Buka menu", ariaClose: "Tutup",
@@ -1194,10 +1164,6 @@
         v6Title: "Setelah Tengah Malam", v6Desc: "Satu telepon membuat dua orang berdiri di pintu apartemen.",
         v7Title: "Blok Sebelas", v7Desc: "Taksi berhenti di alamat lama. Sopir lebih ingat pintu itu daripada penumpang.",
         v8Title: "Jangan Tutup", v8Desc: "Panggilan sif malam merekam kalimat yang seharusnya tidak direkam.",
-        safariKicker: "Safari", safariTitle: "Buka halaman ini di Safari.",
-        safariBody: "Membuka halaman ini di Safari membuat kontrol lebih mudah dan warna lebih kaya.",
-        safariNote: "Setelah halaman ini dibuka di Safari, situs dapat berjalan normal.",
-        safariOpen: "Buka di Safari", safariImageAlt: "Drama pendek malam ini, lebih baik ditonton di Safari",
         emptyGrid: "Belum ada drama di saluran ini."
       },
 
@@ -1250,10 +1216,10 @@
         guide2Title: "ลิงก์ผ่านการตรวจ", guide2Body: "ทุกที่อยู่ขาออกถูกตรวจว่าเปิดได้ก่อนนำมาเสนอที่นี่",
         guide3Title: "เวลาและเครดิต", guide3Body: "พอแล้วก็ออก และให้ชื่อผู้สร้างอยู่กับผลงาน",
         standardsBody: "แพลตฟอร์มนี้เลือกซีรีส์สั้นตะวันตกที่มีฉากตามได้ ทุกลิงก์ภายนอกผ่านการตรวจว่าเปิดได้ โปรดดูในจังหวะที่เหมาะสม และเคารพลิขสิทธิ์ของผู้สร้างต้นฉบับ",
-        modalEyebrow: "นับถอยหลังแล้วไปต่อ", modalTitle: "กำลังเชื่อมต่อเครื่องเล่นวิดีโอสั้น",
-        modalStatus: "ตรวจลิงก์ปลอดภัยเสร็จแล้ว คุณจะถูกพาไปหน้าเล่น",
-        modalCountdown: "จะพาไปหน้าวิดีโอใน {s} วินาที...",
-        modalSkip: "ข้ามการรอ ไปต่อทันที", modalCancel: "ยกเลิกและกลับ",
+        modalEyebrow: "สมาชิก", modalTitle: "ต้องเป็นสมาชิก",
+        modalStatus: "ต้องเป็นสมาชิกจึงจะปลดล็อกได้",
+        modalCountdown: "กรุณารอ {s} วินาที", modalReady: "ครบห้าวินาทีแล้ว กลับได้",
+        modalSkip: "เข้าใจแล้ว", modalCancel: "กลับ",
         footerNote: "VIVIA SHORTS เป็นคู่มือบรรณาธิการของซีรีส์สั้นตะวันตก การเล่นเกิดขึ้นที่หน้าปลายทาง",
         footerCopy: "© 2026 VIVIA SHORTS สงวนลิขสิทธิ์",
         ariaLang: "เลือกภาษา", ariaMenu: "เปิดเมนู", ariaClose: "ปิด",
@@ -1265,10 +1231,6 @@
         v6Title: "หลังเที่ยงคืน", v6Desc: "โทรศัพท์สายเดียว ทำให้สองคนยืนอยู่ที่ประตูอพาร์ตเมนต์",
         v7Title: "บล็อกที่สิบเอ็ด", v7Desc: "แท็กซี่จอดที่ที่อยู่เก่า คนขับจำประตูนั้นได้ดีกว่าผู้โดยสาร",
         v8Title: "อย่าเพิ่งวางสาย", v8Desc: "สายกะดึกบันทึกประโยคที่ไม่ควรถูกบันทึก",
-        safariKicker: "Safari", safariTitle: "เปิดหน้านี้ใน Safari",
-        safariBody: "การเปิดหน้านี้ใน Safari ทำให้ใช้งานได้สะดวกขึ้น และสีสันดูชัดขึ้น",
-        safariNote: "เมื่อเปิดหน้านี้ใน Safari แล้ว เว็บไซต์จะทำงานได้ตามปกติ",
-        safariOpen: "เปิดด้วย Safari", safariImageAlt: "ละครสั้นคืนนี้ แนะนำให้ดูใน Safari",
         emptyGrid: "ช่องนี้ยังไม่มีละคร"
       },
       vi: {
@@ -1320,10 +1282,10 @@
         guide2Title: "Liên kết đã kiểm", guide2Body: "Mọi địa chỉ đi ra đều được kiểm tra còn mở được trước khi đưa lên đây.",
         guide3Title: "Thời gian và ghi công", guide3Body: "Xem đủ thì rời đi, và để tên người làm ở lại với tác phẩm.",
         standardsBody: "Nền tảng này chọn phim ngắn phương Tây có cảnh theo được. Mọi liên kết ngoài đều được kiểm tra còn mở được. Hãy xem với nhịp độ hợp lý và tôn trọng bản quyền của người làm gốc.",
-        modalEyebrow: "Đếm ngược rồi chuyển trang", modalTitle: "Đang kết nối trình phát video ngắn",
-        modalStatus: "Kiểm tra liên kết an toàn đã xong. Bạn sẽ được đưa tới trang phát.",
-        modalCountdown: "Sẽ đưa bạn tới trang video sau {s} giây...",
-        modalSkip: "Bỏ qua chờ, đi tiếp", modalCancel: "Hủy và quay lại",
+        modalEyebrow: "Hội viên", modalTitle: "Cần hội viên",
+        modalStatus: "Cần hội viên mới có thể mở khóa.",
+        modalCountdown: "Vui lòng chờ {s} giây", modalReady: "Đã đủ năm giây, bạn có thể quay lại.",
+        modalSkip: "Tôi đã hiểu", modalCancel: "Quay lại",
         footerNote: "VIVIA SHORTS là hướng dẫn biên tập về phim ngắn phương Tây. Việc phát diễn ra ở trang đích.",
         footerCopy: "© 2026 VIVIA SHORTS. Giữ mọi quyền.",
         ariaLang: "Chọn ngôn ngữ", ariaMenu: "Mở menu", ariaClose: "Đóng",
@@ -1335,10 +1297,6 @@
         v6Title: "Sau nửa đêm", v6Desc: "Một cuộc gọi để hai người đứng ở cửa căn hộ.",
         v7Title: "Khu phố mười một", v7Desc: "Taxi dừng ở địa chỉ cũ. Tài xế nhớ cánh cửa đó hơn hành khách.",
         v8Title: "Đừng cúp máy", v8Desc: "Cuộc gọi ca đêm ghi lại một câu không nên được ghi.",
-        safariKicker: "Safari", safariTitle: "Mở trang này bằng Safari.",
-        safariBody: "Mở trang này bằng Safari giúp thao tác hiệu quả hơn và màu sắc rõ hơn.",
-        safariNote: "Sau khi mở trang này bằng Safari, trang web có thể chạy bình thường.",
-        safariOpen: "Mở bằng Safari", safariImageAlt: "Phim ngắn tối nay, nên xem bằng Safari",
         emptyGrid: "Kênh này chưa có phim."
       },
 
@@ -1391,10 +1349,10 @@
         guide2Title: "リンクは確認済み", guide2Body: "外部の住所は、ここに出す前に開けるかを確認します。",
         guide3Title: "時間とクレジット", guide3Body: "十分見たら離れ、作った人の名前は作品に残します。",
         standardsBody: "このサイトは、場面を追える欧米のショートドラマを選びます。外部リンクは開けるかを確認しています。無理のないペースで見て、原作者の著作権を尊重してください。",
-        modalEyebrow: "秒読みして移動", modalTitle: "ショート動画の再生先に接続しています",
-        modalStatus: "安全なリンク確認が終わりました。再生ページへ移動します。",
-        modalCountdown: "{s} 秒後に動画ページへ移動します...",
-        modalSkip: "待たずに進む", modalCancel: "キャンセルして戻る",
+        modalEyebrow: "会員", modalTitle: "会員が必要です",
+        modalStatus: "解除するには会員が必要です。",
+        modalCountdown: "{s} 秒お待ちください", modalReady: "5秒が経ちました。戻れます。",
+        modalSkip: "了解しました", modalCancel: "戻る",
         footerNote: "VIVIA SHORTS は欧米ショートドラマの編集ガイドです。再生は移動先のページで行われます。",
         footerCopy: "© 2026 VIVIA SHORTS. All rights reserved.",
         ariaLang: "言語を選ぶ", ariaMenu: "メニューを開く", ariaClose: "閉じる",
@@ -1406,10 +1364,6 @@
         v6Title: "真夜中のあと", v6Desc: "一本の電話が、二人をアパートの戸口に立たせる。",
         v7Title: "十一番街", v7Desc: "タクシーが古い住所で止まる。運転手は客よりその扉を覚えている。",
         v8Title: "切らないで", v8Desc: "夜勤の通話が、録るべきでなかった一言を残す。",
-        safariKicker: "Safari", safariTitle: "このページは Safari で開いてください。",
-        safariBody: "Safari でこのページを開くと、操作がしやすくなり、色もより鮮やかに見えます。",
-        safariNote: "このページを Safari で開くと、サイトは通常どおり動作します。",
-        safariOpen: "Safari で開く", safariImageAlt: "今夜のショートドラマ。Safari での視聴がおすすめです",
         emptyGrid: "このチャンネルにはまだドラマがありません。"
       },
       ko: {
@@ -1461,10 +1415,10 @@
         guide2Title: "링크 확인", guide2Body: "밖으로 나가는 주소는 여기에 올리기 전에 열리는지 확인합니다.",
         guide3Title: "시간과 이름", guide3Body: "충분하면 떠나고, 만든 사람의 이름은 작품에 남깁니다.",
         standardsBody: "이 플랫폼은 장면을 따라갈 수 있는 서양 숏드라마를 고릅니다. 외부 링크는 열리는지 확인합니다. 무리하지 않는 속도로 보고, 원작자의 저작권을 존중해 주세요.",
-        modalEyebrow: "초읽기 후 이동", modalTitle: "짧은 영상 재생 페이지에 연결 중",
-        modalStatus: "안전한 링크 확인이 끝났습니다. 재생 페이지로 이동합니다.",
-        modalCountdown: "{s}초 후 영상 페이지로 이동합니다...",
-        modalSkip: "기다리지 않고 계속", modalCancel: "취소하고 돌아가기",
+        modalEyebrow: "회원", modalTitle: "회원이 필요합니다",
+        modalStatus: "잠금을 해제하려면 회원이 필요합니다.",
+        modalCountdown: "{s}초 기다려 주세요", modalReady: "5초가 지났습니다. 돌아갈 수 있습니다.",
+        modalSkip: "확인했습니다", modalCancel: "돌아가기",
         footerNote: "VIVIA SHORTS는 서양 숏드라마 편집 안내입니다. 재생은 도착 페이지에서 이뤄집니다.",
         footerCopy: "© 2026 VIVIA SHORTS. All rights reserved.",
         ariaLang: "언어 선택", ariaMenu: "메뉴 열기", ariaClose: "닫기",
@@ -1476,10 +1430,6 @@
         v6Title: "자정 이후", v6Desc: "전화 한 통이 두 사람을 아파트 문 앞에 세워 둔다.",
         v7Title: "열한 번째 거리", v7Desc: "택시가 옛 주소에 선다. 기사가 승객보다 그 문을 더 기억한다.",
         v8Title: "끊지 마", v8Desc: "야간 통화가 녹음되면 안 될 한마디를 남긴다.",
-        safariKicker: "Safari", safariTitle: "이 페이지는 Safari에서 여세요.",
-        safariBody: "Safari로 이 페이지를 열면 조작이 더 쉽고 색감도 더 선명합니다.",
-        safariNote: "이 페이지를 Safari에서 열면 사이트가 정상적으로 작동합니다.",
-        safariOpen: "Safari로 열기", safariImageAlt: "오늘 밤의 숏드라마, Safari에서 보는 것을 권합니다",
         emptyGrid: "이 채널에는 아직 드라마가 없습니다."
       },
 
@@ -1532,10 +1482,10 @@
         guide2Title: "Los enlaces se revisan", guide2Body: "Cada dirección de salida se revisa antes de ofrecerla aquí.",
         guide3Title: "Tiempo y crédito", guide3Body: "Sal cuando hayas tenido bastante y deja la autoría en quien hizo la obra.",
         standardsBody: "Esta plataforma elige dramas cortos occidentales con una escena que se puede seguir. Cada enlace externo se revisa. Mira a un ritmo razonable y respeta los derechos de quien creó la obra.",
-        modalEyebrow: "Redirección con cuenta atrás", modalTitle: "Conectando con el reproductor de video corto",
-        modalStatus: "La comprobación segura del enlace terminó. Te llevaremos a la página de reproducción.",
-        modalCountdown: "Te llevaremos a la página del video en {s} segundos...",
-        modalSkip: "Saltar la espera, continuar", modalCancel: "Cancelar y volver",
+        modalEyebrow: "Membresía", modalTitle: "Se necesita membresía",
+        modalStatus: "Se necesita membresía para desbloquear.",
+        modalCountdown: "Espera {s} segundos", modalReady: "Ya pasaron cinco segundos. Puedes volver.",
+        modalSkip: "Entendido", modalCancel: "Volver",
         footerNote: "VIVIA SHORTS es una guía editorial de dramas cortos occidentales. La reproducción ocurre en la página de destino.",
         footerCopy: "© 2026 VIVIA SHORTS. Todos los derechos reservados.",
         ariaLang: "Elegir idioma", ariaMenu: "Abrir menú", ariaClose: "Cerrar",
@@ -1547,10 +1497,6 @@
         v6Title: "Después de medianoche", v6Desc: "Una llamada deja a dos personas de pie en la puerta de un apartamento.",
         v7Title: "Manzana once", v7Desc: "El taxi se detiene en una dirección antigua. El conductor recuerda la puerta mejor que el pasajero.",
         v8Title: "No cuelgues", v8Desc: "Una llamada del turno de noche graba una frase que nunca debió quedar registrada.",
-        safariKicker: "Safari", safariTitle: "Abre esta página en Safari.",
-        safariBody: "Abrir esta página en Safari hace el uso más eficaz y los colores más vivos.",
-        safariNote: "Cuando esta página se abre en Safari, el sitio puede funcionar con normalidad.",
-        safariOpen: "Abrir en Safari", safariImageAlt: "El drama corto de esta noche, mejor visto en Safari",
         emptyGrid: "Todavía no hay dramas en este canal."
       },
       pt: {
@@ -1602,10 +1548,10 @@
         guide2Title: "As ligações são verificadas", guide2Body: "Cada endereço de saída é verificado antes de ser oferecido aqui.",
         guide3Title: "Tempo e crédito", guide3Body: "Saia quando já tiver visto o suficiente e deixe a autoria com quem fez a obra.",
         standardsBody: "Esta plataforma escolhe dramas curtos ocidentais com uma cena que se consegue seguir. Cada ligação externa é verificada. Veja a um ritmo razoável e respeite os direitos de quem criou a obra.",
-        modalEyebrow: "Redirecionamento com contagem", modalTitle: "A ligar ao leitor de vídeo curto",
-        modalStatus: "A verificação segura da ligação terminou. Vai ser levado à página de reprodução.",
-        modalCountdown: "Vai ser levado à página do vídeo em {s} segundos...",
-        modalSkip: "Saltar a espera, continuar", modalCancel: "Cancelar e voltar",
+        modalEyebrow: "Assinatura", modalTitle: "É preciso ser membro",
+        modalStatus: "É preciso ser membro para desbloquear.",
+        modalCountdown: "Aguarde {s} segundos", modalReady: "Os cinco segundos terminaram. Pode voltar.",
+        modalSkip: "Entendi", modalCancel: "Voltar",
         footerNote: "VIVIA SHORTS é um guia editorial de dramas curtos ocidentais. A reprodução acontece na página de destino.",
         footerCopy: "© 2026 VIVIA SHORTS. Todos os direitos reservados.",
         ariaLang: "Escolher idioma", ariaMenu: "Abrir menu", ariaClose: "Fechar",
@@ -1617,10 +1563,6 @@
         v6Title: "Depois da meia-noite", v6Desc: "Uma chamada deixa duas pessoas de pé à porta de um apartamento.",
         v7Title: "Quarteirão onze", v7Desc: "O táxi para numa morada antiga. O motorista lembra-se da porta melhor do que o passageiro.",
         v8Title: "Não desligue", v8Desc: "Uma chamada do turno da noite grava uma frase que nunca devia ter ficado registada.",
-        safariKicker: "Safari", safariTitle: "Abra esta página no Safari.",
-        safariBody: "Abrir esta página no Safari torna o uso mais eficaz e as cores mais vivas.",
-        safariNote: "Depois de abrir esta página no Safari, o site pode funcionar normalmente.",
-        safariOpen: "Abrir no Safari", safariImageAlt: "O drama curto desta noite, melhor visto no Safari",
         emptyGrid: "Ainda não há dramas neste canal."
       },
 
@@ -1673,10 +1615,10 @@
         guide2Title: "Les liens sont vérifiés", guide2Body: "Chaque adresse sortante est vérifiée avant d'être proposée ici.",
         guide3Title: "Temps et crédit", guide3Body: "Partez quand vous en avez assez, et laissez le nom de l'auteur sur l'œuvre.",
         standardsBody: "Cette plateforme choisit des séries courtes occidentales dont on peut suivre la scène. Chaque lien externe est vérifié. Regardez à un rythme raisonnable et respectez les droits de la personne qui a créé l'œuvre.",
-        modalEyebrow: "Redirection avec compte à rebours", modalTitle: "Connexion au lecteur de vidéo courte",
-        modalStatus: "La vérification sécurisée du lien est terminée. Vous allez être conduit à la page de lecture.",
-        modalCountdown: "Vous serez conduit à la page vidéo dans {s} secondes...",
-        modalSkip: "Passer l'attente, continuer", modalCancel: "Annuler et revenir",
+        modalEyebrow: "Abonnement", modalTitle: "Adhésion requise",
+        modalStatus: "Une adhésion est requise pour déverrouiller.",
+        modalCountdown: "Veuillez attendre {s} secondes", modalReady: "Les cinq secondes sont écoulées. Vous pouvez revenir.",
+        modalSkip: "J'ai compris", modalCancel: "Retour",
         footerNote: "VIVIA SHORTS est un guide éditorial des séries courtes occidentales. La lecture a lieu sur la page de destination.",
         footerCopy: "© 2026 VIVIA SHORTS. Tous droits réservés.",
         ariaLang: "Choisir la langue", ariaMenu: "Ouvrir le menu", ariaClose: "Fermer",
@@ -1688,10 +1630,6 @@
         v6Title: "Après minuit", v6Desc: "Un appel laisse deux personnes debout dans l'entrée d'un appartement.",
         v7Title: "Îlot onze", v7Desc: "Le taxi s'arrête à une ancienne adresse. Le chauffeur se souvient de la porte mieux que le passager.",
         v8Title: "Ne raccrochez pas", v8Desc: "Un appel de nuit enregistre une phrase qui n'aurait jamais dû l'être.",
-        safariKicker: "Safari", safariTitle: "Ouvrez cette page dans Safari.",
-        safariBody: "Ouvrir cette page dans Safari rend l'usage plus efficace et les couleurs plus riches.",
-        safariNote: "Une fois cette page ouverte dans Safari, le site peut fonctionner normalement.",
-        safariOpen: "Ouvrir dans Safari", safariImageAlt: "Le drama court de ce soir, à regarder dans Safari",
         emptyGrid: "Il n'y a pas encore de drame dans cette chaîne."
       },
       de: {
@@ -1743,10 +1681,10 @@
         guide2Title: "Links werden geprüft", guide2Body: "Jede ausgehende Adresse wird geprüft, bevor sie hier angeboten wird.",
         guide3Title: "Zeit und Namensnennung", guide3Body: "Gehen Sie, wenn es genug ist, und lassen Sie den Namen bei der Person, die das Werk gemacht hat.",
         standardsBody: "Diese Plattform wählt westliche Kurzdramen mit einer Szene, der man folgen kann. Jeder externe Link wird geprüft. Schauen Sie in einem vernünftigen Tempo und achten Sie das Urheberrecht der Person, die das Werk geschaffen hat.",
-        modalEyebrow: "Weiterleitung mit Countdown", modalTitle: "Verbindung zum Kurzvideo-Player",
-        modalStatus: "Die sichere Linkprüfung ist abgeschlossen. Sie werden zur Wiedergabeseite gebracht.",
-        modalCountdown: "In {s} Sekunden gelangen Sie zur Videoseite...",
-        modalSkip: "Warten überspringen, weiter", modalCancel: "Abbrechen und zurück",
+        modalEyebrow: "Mitgliedschaft", modalTitle: "Mitgliedschaft erforderlich",
+        modalStatus: "Zum Entsperren ist eine Mitgliedschaft erforderlich.",
+        modalCountdown: "Bitte {s} Sekunden warten", modalReady: "Die fünf Sekunden sind vorbei. Sie können zurückkehren.",
+        modalSkip: "Verstanden", modalCancel: "Zurück",
         footerNote: "VIVIA SHORTS ist ein redaktioneller Wegweiser für westliche Kurzdramen. Die Wiedergabe erfolgt auf der Zielseite.",
         footerCopy: "© 2026 VIVIA SHORTS. Alle Rechte vorbehalten.",
         ariaLang: "Sprache wählen", ariaMenu: "Menü öffnen", ariaClose: "Schließen",
@@ -1758,10 +1696,6 @@
         v6Title: "Nach Mitternacht", v6Desc: "Ein Anruf lässt zwei Menschen in der Wohnungstür stehen.",
         v7Title: "Block elf", v7Desc: "Das Taxi hält an einer alten Adresse. Der Fahrer erinnert sich besser an die Tür als der Fahrgast.",
         v8Title: "Nicht auflegen", v8Desc: "Ein Anruf in der Nachtschicht nimmt einen Satz auf, der nie hätte aufgenommen werden dürfen.",
-        safariKicker: "Safari", safariTitle: "Öffnen Sie diese Seite in Safari.",
-        safariBody: "Wenn Sie diese Seite in Safari öffnen, lässt sie sich wirksamer bedienen und die Farben wirken kräftiger.",
-        safariNote: "Nachdem diese Seite in Safari geöffnet wurde, kann die Website normal laufen.",
-        safariOpen: "In Safari öffnen", safariImageAlt: "Das Kurzdrama von heute Abend, am besten in Safari ansehen",
         emptyGrid: "In diesem Kanal gibt es noch keine Dramen."
       },
 
@@ -1814,10 +1748,10 @@
         guide2Title: "Ссылки проверены", guide2Body: "Каждый внешний адрес проверяют, прежде чем предложить его здесь.",
         guide3Title: "Время и авторство", guide3Body: "Уходите, когда достаточно, и оставляйте имя тому, кто сделал работу.",
         standardsBody: "Эта площадка выбирает западные короткие драмы со сценой, за которой можно следить. Каждая внешняя ссылка проверяется. Смотрите в разумном темпе и уважайте авторские права создателя.",
-        modalEyebrow: "Переход с отсчётом", modalTitle: "Подключение к плееру короткого видео",
-        modalStatus: "Проверка безопасной ссылки завершена. Вас переведут на страницу воспроизведения.",
-        modalCountdown: "Через {s} сек. вы перейдёте на страницу видео...",
-        modalSkip: "Не ждать, продолжить", modalCancel: "Отменить и вернуться",
+        modalEyebrow: "Членство", modalTitle: "Нужно членство",
+        modalStatus: "Чтобы разблокировать, нужно членство.",
+        modalCountdown: "Подождите {s} секунд", modalReady: "Пять секунд прошли. Можно вернуться.",
+        modalSkip: "Понятно", modalCancel: "Вернуться",
         footerNote: "VIVIA SHORTS — редакторский путеводитель по западным коротким драмам. Воспроизведение идёт на странице назначения.",
         footerCopy: "© 2026 VIVIA SHORTS. Все права защищены.",
         ariaLang: "Выбрать язык", ariaMenu: "Открыть меню", ariaClose: "Закрыть",
@@ -1829,10 +1763,6 @@
         v6Title: "После полуночи", v6Desc: "Один звонок оставляет двоих стоять в дверях квартиры.",
         v7Title: "Одиннадцатый квартал", v7Desc: "Такси останавливается у старого адреса. Водитель помнит дверь лучше пассажира.",
         v8Title: "Не клади трубку", v8Desc: "Ночной звонок записывает фразу, которую нельзя было записывать.",
-        safariKicker: "Safari", safariTitle: "Откройте эту страницу в Safari.",
-        safariBody: "Если открыть эту страницу в Safari, управлять ею удобнее, а цвета выглядят насыщеннее.",
-        safariNote: "После открытия этой страницы в Safari сайт может работать нормально.",
-        safariOpen: "Открыть в Safari", safariImageAlt: "Короткая драма этого вечера, лучше смотреть в Safari",
         emptyGrid: "В этом канале пока нет драм."
       },
       hi: {
@@ -1884,10 +1814,10 @@
         guide2Title: "लिंक जाँचे गए हैं", guide2Body: "हर बाहरी पता यहाँ देने से पहले जाँचा जाता है कि वह खुलता है या नहीं।",
         guide3Title: "समय और नाम", guide3Body: "काफ़ी हो जाए तो चले जाएँ, और बनाने वाले का नाम कृति पर रहने दें।",
         standardsBody: "यह मंच ऐसे पश्चिमी लघु ड्रामे चुनता है जिनका दृश्य समझा जा सके। हर बाहरी लिंक जाँचा जाता है। उचित गति से देखें और मूल निर्माता के कॉपीराइट का सम्मान करें।",
-        modalEyebrow: "उलटी गिनती के बाद जाना", modalTitle: "लघु वीडियो प्लेयर से जुड़ रहे हैं",
-        modalStatus: "सुरक्षित लिंक जाँच पूरी हुई। आपको चलाने वाले पृष्ठ पर ले जाया जाएगा।",
-        modalCountdown: "{s} सेकंड में वीडियो पृष्ठ पर ले जाया जाएगा...",
-        modalSkip: "इंतज़ार छोड़ें, आगे बढ़ें", modalCancel: "रद्द करें और लौटें",
+        modalEyebrow: "सदस्यता", modalTitle: "सदस्यता आवश्यक है",
+        modalStatus: "अनलॉक करने के लिए सदस्यता आवश्यक है।",
+        modalCountdown: "कृपया {s} सेकंड प्रतीक्षा करें", modalReady: "पाँच सेकंड पूरे हो गए। आप वापस जा सकते हैं।",
+        modalSkip: "समझ गया", modalCancel: "वापस जाएँ",
         footerNote: "VIVIA SHORTS पश्चिमी लघु ड्रामों की संपादकीय मार्गदर्शिका है। प्लेबैक गंतव्य पृष्ठ पर होता है।",
         footerCopy: "© 2026 VIVIA SHORTS. सर्वाधिकार सुरक्षित।",
         ariaLang: "भाषा चुनें", ariaMenu: "मेनू खोलें", ariaClose: "बंद करें",
@@ -1899,10 +1829,6 @@
         v6Title: "आधी रात के बाद", v6Desc: "एक फ़ोन कॉल दो लोगों को अपार्टमेंट के दरवाज़े पर खड़ा छोड़ देती है।",
         v7Title: "ग्यारहवाँ ब्लॉक", v7Desc: "टैक्सी पुराने पते पर रुकती है। ड्राइवर यात्री से बेहतर वह दरवाज़ा याद रखता है।",
         v8Title: "फ़ोन मत काटो", v8Desc: "रात की पाली की कॉल वह वाक्य रिकॉर्ड कर लेती है जिसे रिकॉर्ड नहीं होना चाहिए था।",
-        safariKicker: "Safari", safariTitle: "इस पेज को Safari में खोलें।",
-        safariBody: "Safari में यह पेज खोलने पर संचालन अधिक प्रभावी होता है और रंग अधिक साफ दिखते हैं।",
-        safariNote: "इस पेज को Safari में खोलने के बाद वेबसाइट सामान्य रूप से चल सकती है।",
-        safariOpen: "Safari में खोलें", safariImageAlt: "आज रात का शॉर्ट ड्रामा, Safari में देखना बेहतर है",
         emptyGrid: "इस चैनल में अभी कोई ड्रामा नहीं है।"
       },
       ar: {
@@ -1954,10 +1880,10 @@
         guide2Title: "الروابط مفحوصة", guide2Body: "كل عنوان خارجي يُراجع قبل عرضه هنا.",
         guide3Title: "الوقت والنسبة", guide3Body: "غادر عندما يكفيك الأمر، واترك اسم الصانع على العمل.",
         standardsBody: "تختار هذه المنصة دراما قصيرة غربية بمشهد يمكن متابعته. كل رابط خارجي يُفحص. شاهد بإيقاع معقول واحترم حقوق من صنع العمل.",
-        modalEyebrow: "تحويل بعد العد التنازلي", modalTitle: "جارٍ الاتصال بمشغّل الفيديو القصير",
-        modalStatus: "اكتمل فحص الرابط الآمن. سيتم نقلك إلى صفحة التشغيل.",
-        modalCountdown: "سيتم نقلك إلى صفحة الفيديو خلال {s} ثوانٍ...",
-        modalSkip: "تخطَّ الانتظار وتابع", modalCancel: "إلغاء والعودة",
+        modalEyebrow: "العضوية", modalTitle: "العضوية مطلوبة",
+        modalStatus: "العضوية مطلوبة لإلغاء القفل.",
+        modalCountdown: "يرجى الانتظار {s} ثوانٍ", modalReady: "انتهت الثواني الخمس. يمكنك العودة.",
+        modalSkip: "فهمت", modalCancel: "رجوع",
         footerNote: "VIVIA SHORTS دليل تحريري للدراما القصيرة الغربية. يجري التشغيل في صفحة الوجهة.",
         footerCopy: "© 2026 VIVIA SHORTS. جميع الحقوق محفوظة.",
         ariaLang: "اختر اللغة", ariaMenu: "افتح القائمة", ariaClose: "إغلاق",
@@ -1969,10 +1895,6 @@
         v6Title: "بعد منتصف الليل", v6Desc: "مكالمة واحدة تترك شخصين واقفين عند باب الشقة.",
         v7Title: "الحي الحادي عشر", v7Desc: "تتوقف سيارة الأجرة عند عنوان قديم. السائق يتذكر الباب أكثر من الراكب.",
         v8Title: "لا تغلق الخط", v8Desc: "مكالمة نوبة ليلية تسجّل جملة ما كان ينبغي أن تُسجَّل.",
-        safariKicker: "Safari", safariTitle: "افتح هذه الصفحة في Safari.",
-        safariBody: "فتح هذه الصفحة في Safari يجعل الاستخدام أكثر فعالية ويمنح الألوان مظهرًا أغنى.",
-        safariNote: "بعد فتح هذه الصفحة في Safari، يمكن للموقع أن يعمل بشكل طبيعي.",
-        safariOpen: "الفتح في Safari", safariImageAlt: "دراما الليلة القصيرة، يُفضّل مشاهدتها في Safari",
         emptyGrid: "لا توجد دراما في هذه القناة بعد."
       },
 
@@ -2025,10 +1947,10 @@
         guide2Title: "I link sono controllati", guide2Body: "Ogni indirizzo in uscita viene controllato prima di essere offerto qui.",
         guide3Title: "Tempo e credito", guide3Body: "Esci quando ne hai avuto abbastanza e lascia il nome a chi ha fatto l'opera.",
         standardsBody: "Questa piattaforma sceglie drammi brevi occidentali con una scena che si può seguire. Ogni link esterno viene controllato. Guarda con un ritmo ragionevole e rispetta i diritti di chi ha creato l'opera.",
-        modalEyebrow: "Reindirizzamento con conto alla rovescia", modalTitle: "Connessione al lettore di video brevi",
-        modalStatus: "Il controllo sicuro del link è finito. Verrai portato alla pagina di riproduzione.",
-        modalCountdown: "Tra {s} secondi verrai portato alla pagina del video...",
-        modalSkip: "Salta l'attesa, continua", modalCancel: "Annulla e torna",
+        modalEyebrow: "Abbonamento", modalTitle: "Abbonamento richiesto",
+        modalStatus: "Serve un abbonamento per sbloccare.",
+        modalCountdown: "Attendi {s} secondi", modalReady: "I cinque secondi sono finiti. Puoi tornare.",
+        modalSkip: "Ho capito", modalCancel: "Torna",
         footerNote: "VIVIA SHORTS è una guida editoriale ai drammi brevi occidentali. La riproduzione avviene nella pagina di destinazione.",
         footerCopy: "© 2026 VIVIA SHORTS. Tutti i diritti riservati.",
         ariaLang: "Scegli la lingua", ariaMenu: "Apri il menu", ariaClose: "Chiudi",
@@ -2040,10 +1962,6 @@
         v6Title: "Dopo mezzanotte", v6Desc: "Una chiamata lascia due persone in piedi sulla porta di un appartamento.",
         v7Title: "Isolato undici", v7Desc: "Il taxi si ferma a un vecchio indirizzo. L'autista ricorda la porta meglio del passeggero.",
         v8Title: "Non riattaccare", v8Desc: "Una chiamata del turno di notte registra una frase che non doveva restare.",
-        safariKicker: "Safari", safariTitle: "Apri questa pagina in Safari.",
-        safariBody: "Aprire questa pagina in Safari rende l'uso più efficace e i colori più ricchi.",
-        safariNote: "Dopo aver aperto questa pagina in Safari, il sito può funzionare normalmente.",
-        safariOpen: "Apri in Safari", safariImageAlt: "Il drama breve di stasera, meglio guardarlo in Safari",
         emptyGrid: "In questo canale non ci sono ancora drammi."
       },
       tr: {
@@ -2095,10 +2013,10 @@
         guide2Title: "Bağlantılar kontrol edilir", guide2Body: "Her dış adres, burada sunulmadan önce açılıyor mu diye bakılır.",
         guide3Title: "Zaman ve emek", guide3Body: "Yeterince izleyince ayrılın ve adı eseri yapan kişide bırakın.",
         standardsBody: "Bu platform, sahnesi takip edilebilen Batı kısa dizilerini seçer. Her dış bağlantı kontrol edilir. Makul bir hızda izleyin ve eseri yapan kişinin haklarına saygı gösterin.",
-        modalEyebrow: "Geri sayımlı yönlendirme", modalTitle: "Kısa video oynatıcısına bağlanılıyor",
-        modalStatus: "Güvenli bağlantı kontrolü bitti. Oynatma sayfasına götürüleceksiniz.",
-        modalCountdown: "{s} saniye içinde video sayfasına götürüleceksiniz...",
-        modalSkip: "Beklemeyi atla, devam et", modalCancel: "İptal et ve dön",
+        modalEyebrow: "Üyelik", modalTitle: "Üyelik gerekli",
+        modalStatus: "Kilidi açmak için üyelik gerekli.",
+        modalCountdown: "Lütfen {s} saniye bekleyin", modalReady: "Beş saniye doldu. Geri dönebilirsiniz.",
+        modalSkip: "Anladım", modalCancel: "Geri dön",
         footerNote: "VIVIA SHORTS, Batı kısa dizileri için bir editör rehberidir. Oynatma hedef sayfada olur.",
         footerCopy: "© 2026 VIVIA SHORTS. Tüm hakları saklıdır.",
         ariaLang: "Dil seç", ariaMenu: "Menüyü aç", ariaClose: "Kapat",
@@ -2110,10 +2028,6 @@
         v6Title: "Gece yarısından sonra", v6Desc: "Bir telefon, iki kişiyi dairenin kapısında ayakta bırakır.",
         v7Title: "On birinci blok", v7Desc: "Taksi eski bir adreste durur. Şoför kapıyı yolcudan daha iyi hatırlar.",
         v8Title: "Kapatma", v8Desc: "Gece vardiyası araması, kaydedilmemesi gereken bir cümleyi kaydeder.",
-        safariKicker: "Safari", safariTitle: "Bu sayfayı Safari'de açın.",
-        safariBody: "Bu sayfayı Safari'de açmak kullanımı daha etkili kılar ve renkleri daha canlı gösterir.",
-        safariNote: "Bu sayfa Safari'de açıldıktan sonra site normal şekilde çalışabilir.",
-        safariOpen: "Safari'de aç", safariImageAlt: "Bu gecenin kısa dizisi, Safari'de izlenmesi önerilir",
         emptyGrid: "Bu kanalda henüz dizi yok."
       },
       nl: {
@@ -2165,10 +2079,10 @@
         guide2Title: "Links worden gecontroleerd", guide2Body: "Elk uitgaand adres wordt gecontroleerd voordat het hier wordt aangeboden.",
         guide3Title: "Tijd en naam", guide3Body: "Ga weg als u genoeg hebt gezien, en laat de naam bij degene die het werk maakte.",
         standardsBody: "Dit platform kiest westerse korte drama's met een scène die te volgen is. Elke externe link wordt gecontroleerd. Kijk in een redelijk tempo en respecteer het auteursrecht van de maker.",
-        modalEyebrow: "Doorverwijzing met aftelling", modalTitle: "Verbinden met de korte-videospeler",
-        modalStatus: "De veilige linkcontrole is klaar. U gaat naar de afspeelpagina.",
-        modalCountdown: "Over {s} seconden gaat u naar de videopagina...",
-        modalSkip: "Wachten overslaan, doorgaan", modalCancel: "Annuleren en terug",
+        modalEyebrow: "Lidmaatschap", modalTitle: "Lidmaatschap vereist",
+        modalStatus: "Lidmaatschap is vereist om te ontgrendelen.",
+        modalCountdown: "Wacht {s} seconden", modalReady: "De vijf seconden zijn voorbij. U kunt terugkeren.",
+        modalSkip: "Begrepen", modalCancel: "Terug",
         footerNote: "VIVIA SHORTS is een redactionele gids voor westerse korte drama's. Het afspelen gebeurt op de bestemmingspagina.",
         footerCopy: "© 2026 VIVIA SHORTS. Alle rechten voorbehouden.",
         ariaLang: "Taal kiezen", ariaMenu: "Menu openen", ariaClose: "Sluiten",
@@ -2180,10 +2094,6 @@
         v6Title: "Na middernacht", v6Desc: "Eén telefoontje laat twee mensen in de deuropening van een appartement staan.",
         v7Title: "Blok elf", v7Desc: "De taxi stopt bij een oud adres. De chauffeur herinnert zich de deur beter dan de passagier.",
         v8Title: "Niet ophangen", v8Desc: "Een gesprek in de nachtdienst neemt een zin op die nooit opgenomen had mogen worden.",
-        safariKicker: "Safari", safariTitle: "Open deze pagina in Safari.",
-        safariBody: "Deze pagina in Safari openen maakt bedienen effectiever en de kleuren rijker.",
-        safariNote: "Nadat deze pagina in Safari is geopend, kan de site normaal werken.",
-        safariOpen: "Openen in Safari", safariImageAlt: "Het korte drama van vanavond, het best bekeken in Safari",
         emptyGrid: "In dit kanaal zijn nog geen drama's."
       },
       pl: {
@@ -2235,10 +2145,10 @@
         guide2Title: "Linki są sprawdzane", guide2Body: "Każdy wychodzący adres jest sprawdzany, zanim pojawi się tutaj.",
         guide3Title: "Czas i autorstwo", guide3Body: "Wyjdź, gdy masz dość, i zostaw nazwisko przy osobie, która zrobiła dzieło.",
         standardsBody: "Ta platforma wybiera zachodnie krótkie dramaty ze sceną, którą da się śledzić. Każdy zewnętrzny link jest sprawdzany. Oglądaj w rozsądnym tempie i szanuj prawa osoby, która stworzyła dzieło.",
-        modalEyebrow: "Przekierowanie z odliczaniem", modalTitle: "Łączenie z odtwarzaczem krótkiego wideo",
-        modalStatus: "Bezpieczne sprawdzenie linku zakończone. Zostaniesz przeniesiony na stronę odtwarzania.",
-        modalCountdown: "Za {s} s przejdziesz na stronę wideo...",
-        modalSkip: "Pomiń czekanie, kontynuuj", modalCancel: "Anuluj i wróć",
+        modalEyebrow: "Członkostwo", modalTitle: "Wymagane członkostwo",
+        modalStatus: "Aby odblokować, wymagane jest członkostwo.",
+        modalCountdown: "Poczekaj {s} sekund", modalReady: "Pięć sekund minęło. Możesz wrócić.",
+        modalSkip: "Rozumiem", modalCancel: "Wróć",
         footerNote: "VIVIA SHORTS to redakcyjny przewodnik po zachodnich krótkich dramatach. Odtwarzanie odbywa się na stronie docelowej.",
         footerCopy: "© 2026 VIVIA SHORTS. Wszelkie prawa zastrzeżone.",
         ariaLang: "Wybierz język", ariaMenu: "Otwórz menu", ariaClose: "Zamknij",
@@ -2250,10 +2160,6 @@
         v6Title: "Po północy", v6Desc: "Jeden telefon zostawia dwie osoby w drzwiach mieszkania.",
         v7Title: "Jedenasty kwartał", v7Desc: "Taksówka staje pod starym adresem. Kierowca pamięta drzwi lepiej niż pasażer.",
         v8Title: "Nie rozłączaj się", v8Desc: "Nocna rozmowa nagrywa zdanie, którego nie należało nagrywać.",
-        safariKicker: "Safari", safariTitle: "Otwórz tę stronę w Safari.",
-        safariBody: "Otwarcie tej strony w Safari ułatwia obsługę i sprawia, że kolory są bogatsze.",
-        safariNote: "Po otwarciu tej strony w Safari witryna może działać normalnie.",
-        safariOpen: "Otwórz w Safari", safariImageAlt: "Dzisiejszy krótki dramat, najlepiej oglądać w Safari",
         emptyGrid: "Na tym kanale nie ma jeszcze dramatów."
       },
       uk: {
@@ -2305,10 +2211,10 @@
         guide2Title: "Посилання перевірені", guide2Body: "Кожну зовнішню адресу перевіряють, перш ніж запропонувати її тут.",
         guide3Title: "Час і авторство", guide3Body: "Ідіть, коли досить, і лишайте ім’я тому, хто зробив роботу.",
         standardsBody: "Цей майданчик обирає західні короткі драми зі сценою, за якою можна стежити. Кожне зовнішнє посилання перевіряється. Дивіться в розумному темпі і поважайте авторські права творця.",
-        modalEyebrow: "Перехід із відліком", modalTitle: "Підключення до плеєра короткого відео",
-        modalStatus: "Перевірку безпечного посилання завершено. Вас переведуть на сторінку відтворення.",
-        modalCountdown: "За {s} с вас переведуть на сторінку відео...",
-        modalSkip: "Не чекати, продовжити", modalCancel: "Скасувати і повернутися",
+        modalEyebrow: "Членство", modalTitle: "Потрібне членство",
+        modalStatus: "Щоб розблокувати, потрібне членство.",
+        modalCountdown: "Зачекайте {s} секунд", modalReady: "П'ять секунд минули. Можна повернутися.",
+        modalSkip: "Зрозуміло", modalCancel: "Повернутися",
         footerNote: "VIVIA SHORTS — редакторський путівник західними короткими драмами. Відтворення відбувається на сторінці призначення.",
         footerCopy: "© 2026 VIVIA SHORTS. Усі права захищено.",
         ariaLang: "Обрати мову", ariaMenu: "Відкрити меню", ariaClose: "Закрити",
@@ -2320,10 +2226,6 @@
         v6Title: "Після півночі", v6Desc: "Один дзвінок лишає двох стояти у дверях квартири.",
         v7Title: "Одинадцятий квартал", v7Desc: "Таксі зупиняється біля старої адреси. Водій пам’ятає двері краще за пасажира.",
         v8Title: "Не клади слухавку", v8Desc: "Нічний дзвінок записує фразу, яку не можна було записувати.",
-        safariKicker: "Safari", safariTitle: "Відкрийте цю сторінку в Safari.",
-        safariBody: "Якщо відкрити цю сторінку в Safari, нею зручніше користуватися, а кольори виглядають насиченішими.",
-        safariNote: "Після відкриття цієї сторінки в Safari сайт може працювати нормально.",
-        safariOpen: "Відкрити в Safari", safariImageAlt: "Коротка драма цього вечора, краще дивитися в Safari",
         emptyGrid: "У цьому каналі поки немає драм."
       },
 
@@ -2376,10 +2278,10 @@
         guide2Title: "Länkar kontrolleras", guide2Body: "Varje utgående adress kontrolleras innan den erbjuds här.",
         guide3Title: "Tid och namn", guide3Body: "Gå när du har sett nog, och lämna namnet hos den som gjorde verket.",
         standardsBody: "Den här plattformen väljer västerländska kortdramer med en scen som går att följa. Varje extern länk kontrolleras. Titta i rimlig takt och respektera upphovsrätten hos den som skapade verket.",
-        modalEyebrow: "Omdirigering med nedräkning", modalTitle: "Ansluter till spelaren för kort video",
-        modalStatus: "Den säkra länkkontrollen är klar. Du förs till uppspelningssidan.",
-        modalCountdown: "Om {s} sekunder förs du till videosidan...",
-        modalSkip: "Hoppa över väntan, fortsätt", modalCancel: "Avbryt och gå tillbaka",
+        modalEyebrow: "Medlemskap", modalTitle: "Medlemskap krävs",
+        modalStatus: "Medlemskap krävs för att låsa upp.",
+        modalCountdown: "Vänta {s} sekunder", modalReady: "Fem sekunder har gått. Du kan gå tillbaka.",
+        modalSkip: "Jag förstår", modalCancel: "Tillbaka",
         footerNote: "VIVIA SHORTS är en redaktionell guide till västerländska kortdramer. Uppspelningen sker på målsidan.",
         footerCopy: "© 2026 VIVIA SHORTS. Alla rättigheter förbehållna.",
         ariaLang: "Välj språk", ariaMenu: "Öppna menyn", ariaClose: "Stäng",
@@ -2391,10 +2293,6 @@
         v6Title: "Efter midnatt", v6Desc: "Ett samtal lämnar två personer stående i en lägenhetsdörr.",
         v7Title: "Kvarter elva", v7Desc: "Taxin stannar vid en gammal adress. Föraren minns dörren bättre än passageraren.",
         v8Title: "Lägg inte på", v8Desc: "Ett samtal under nattskiftet spelar in en mening som aldrig borde ha spelats in.",
-        safariKicker: "Safari", safariTitle: "Öppna den här sidan i Safari.",
-        safariBody: "Att öppna den här sidan i Safari gör den enklare att använda och färgerna rikare.",
-        safariNote: "När den här sidan har öppnats i Safari kan webbplatsen fungera normalt.",
-        safariOpen: "Öppna i Safari", safariImageAlt: "Kvällens kortdrama, ses bäst i Safari",
         emptyGrid: "Det finns inga dramer i den här kanalen än."
       },
       no: {
@@ -2446,10 +2344,10 @@
         guide2Title: "Lenker blir sjekket", guide2Body: "Hver utgående adresse blir sjekket før den tilbys her.",
         guide3Title: "Tid og navn", guide3Body: "Gå når du har sett nok, og la navnet bli hos den som laget verket.",
         standardsBody: "Denne plattformen velger vestlige kortdramaer med en scene som kan følges. Hver ekstern lenke blir sjekket. Se i et rimelig tempo og respekter opphavsretten til den som skapte verket.",
-        modalEyebrow: "Omdirigering med nedtelling", modalTitle: "Kobler til spilleren for kort video",
-        modalStatus: "Den sikre lenkesjekken er ferdig. Du blir tatt til avspillingssiden.",
-        modalCountdown: "Om {s} sekunder blir du tatt til videosiden...",
-        modalSkip: "Hopp over ventingen, fortsett", modalCancel: "Avbryt og gå tilbake",
+        modalEyebrow: "Medlemskap", modalTitle: "Medlemskap kreves",
+        modalStatus: "Medlemskap kreves for å låse opp.",
+        modalCountdown: "Vent {s} sekunder", modalReady: "Fem sekunder er gått. Du kan gå tilbake.",
+        modalSkip: "Jeg forstår", modalCancel: "Tilbake",
         footerNote: "VIVIA SHORTS er en redaksjonell guide til vestlige kortdramaer. Avspillingen skjer på målsiden.",
         footerCopy: "© 2026 VIVIA SHORTS. Alle rettigheter forbeholdt.",
         ariaLang: "Velg språk", ariaMenu: "Åpne menyen", ariaClose: "Lukk",
@@ -2461,10 +2359,6 @@
         v6Title: "Etter midnatt", v6Desc: "Ett anrop lar to personer stå i døren til en leilighet.",
         v7Title: "Kvartal elleve", v7Desc: "Drosjen stopper ved en gammel adresse. Sjåføren husker døren bedre enn passasjeren.",
         v8Title: "Ikke legg på", v8Desc: "Et anrop på nattskiftet tar opp en setning som aldri burde blitt tatt opp.",
-        safariKicker: "Safari", safariTitle: "Åpne denne siden i Safari.",
-        safariBody: "Å åpne denne siden i Safari gjør den enklere å bruke og fargene rikere.",
-        safariNote: "Etter at denne siden er åpnet i Safari, kan nettstedet fungere normalt.",
-        safariOpen: "Åpne i Safari", safariImageAlt: "Kveldens kortdrama, best sett i Safari",
         emptyGrid: "Det er ingen dramaer i denne kanalen ennå."
       },
       da: {
@@ -2516,10 +2410,10 @@
         guide2Title: "Links bliver tjekket", guide2Body: "Hver udgående adresse bliver tjekket, før den tilbydes her.",
         guide3Title: "Tid og navn", guide3Body: "Gå, når du har set nok, og lad navnet blive hos den, der lavede værket.",
         standardsBody: "Denne platform vælger vestlige kortdramaer med en scene, man kan følge. Hvert eksternt link bliver tjekket. Se i et rimeligt tempo, og respekter ophavsretten hos den, der skabte værket.",
-        modalEyebrow: "Omdirigering med nedtælling", modalTitle: "Forbinder til afspilleren for kort video",
-        modalStatus: "Det sikre linktjek er færdigt. Du bliver ført til afspilningssiden.",
-        modalCountdown: "Om {s} sekunder bliver du ført til videosiden...",
-        modalSkip: "Spring ventetiden over, fortsæt", modalCancel: "Annuller og gå tilbage",
+        modalEyebrow: "Medlemskab", modalTitle: "Medlemskab kræves",
+        modalStatus: "Medlemskab kræves for at låse op.",
+        modalCountdown: "Vent {s} sekunder", modalReady: "Fem sekunder er gået. Du kan gå tilbage.",
+        modalSkip: "Jeg forstår", modalCancel: "Tilbage",
         footerNote: "VIVIA SHORTS er en redaktionel guide til vestlige kortdramaer. Afspilningen sker på destinationssiden.",
         footerCopy: "© 2026 VIVIA SHORTS. Alle rettigheder forbeholdes.",
         ariaLang: "Vælg sprog", ariaMenu: "Åbn menuen", ariaClose: "Luk",
@@ -2531,10 +2425,6 @@
         v6Title: "Efter midnat", v6Desc: "Ét opkald lader to personer stå i døren til en lejlighed.",
         v7Title: "Karré elleve", v7Desc: "Taxaen stopper ved en gammel adresse. Chaufføren husker døren bedre end passageren.",
         v8Title: "Læg ikke på", v8Desc: "Et opkald på nattevagten optager en sætning, der aldrig burde være blevet optaget.",
-        safariKicker: "Safari", safariTitle: "Åbn denne side i Safari.",
-        safariBody: "At åbne denne side i Safari gør den lettere at bruge og farverne rigere.",
-        safariNote: "Når denne side er åbnet i Safari, kan sitet køre normalt.",
-        safariOpen: "Åbn i Safari", safariImageAlt: "Aftenens korte drama, ses bedst i Safari",
         emptyGrid: "Der er endnu ingen dramaer på denne kanal."
       },
       fi: {
@@ -2586,10 +2476,10 @@
         guide2Title: "Linkit tarkistetaan", guide2Body: "Jokainen lähtevä osoite tarkistetaan ennen kuin se tarjotaan täällä.",
         guide3Title: "Aika ja nimi", guide3Body: "Lähde, kun olet katsonut tarpeeksi, ja jätä nimi sille, joka teki teoksen.",
         standardsBody: "Tämä alusta valitsee länsimaisia lyhytdraamoja, joiden kohtausta voi seurata. Jokainen ulkoinen linkki tarkistetaan. Katso kohtuulliseen tahtiin ja kunnioita teoksen tekijän oikeuksia.",
-        modalEyebrow: "Siirto laskennan jälkeen", modalTitle: "Yhdistetään lyhytvideon soittimeen",
-        modalStatus: "Turvallinen linkkitarkistus on valmis. Sinut viedään toistosivulle.",
-        modalCountdown: "Sinut viedään videosivulle {s} sekunnin kuluttua...",
-        modalSkip: "Ohita odotus, jatka", modalCancel: "Peruuta ja palaa",
+        modalEyebrow: "Jäsenyys", modalTitle: "Jäsenyys vaaditaan",
+        modalStatus: "Avataksesi tarvitset jäsenyyden.",
+        modalCountdown: "Odota {s} sekuntia", modalReady: "Viisi sekuntia on kulunut. Voit palata.",
+        modalSkip: "Selvä", modalCancel: "Takaisin",
         footerNote: "VIVIA SHORTS on toimituksellinen opas länsimaisiin lyhytdraamoihin. Toisto tapahtuu kohdesivulla.",
         footerCopy: "© 2026 VIVIA SHORTS. Kaikki oikeudet pidätetään.",
         ariaLang: "Valitse kieli", ariaMenu: "Avaa valikko", ariaClose: "Sulje",
@@ -2601,10 +2491,6 @@
         v6Title: "Keskiyön jälkeen", v6Desc: "Yksi puhelu jättää kaksi ihmistä seisomaan asunnon ovelle.",
         v7Title: "Kortteli yksitoista", v7Desc: "Taksi pysähtyy vanhaan osoitteeseen. Kuljettaja muistaa oven paremmin kuin matkustaja.",
         v8Title: "Älä sulje", v8Desc: "Yövuoron puhelu tallentaa lauseen, jota ei olisi pitänyt tallentaa.",
-        safariKicker: "Safari", safariTitle: "Avaa tämä sivu Safarissa.",
-        safariBody: "Tämän sivun avaaminen Safarissa tekee käytöstä tehokkaampaa ja väreistä täyteläisempiä.",
-        safariNote: "Kun tämä sivu on avattu Safarissa, sivusto voi toimia normaalisti.",
-        safariOpen: "Avaa Safarissa", safariImageAlt: "Illan lyhytdraama, paras katsoa Safarissa",
         emptyGrid: "Tällä kanavalla ei ole vielä draamoja."
       },
 
@@ -2657,10 +2543,10 @@
         guide2Title: "Odkazy se kontrolují", guide2Body: "Každá odchozí adresa se kontroluje, než se zde nabídne.",
         guide3Title: "Čas a autorství", guide3Body: "Odejděte, až budete mít dost, a jméno nechte u toho, kdo dílo vytvořil.",
         standardsBody: "Tato platforma vybírá západní krátká dramata se scénou, kterou lze sledovat. Každý vnější odkaz se kontroluje. Sledujte v rozumném tempu a respektujte práva tvůrce.",
-        modalEyebrow: "Přesměrování s odpočtem", modalTitle: "Připojování k přehrávači krátkého videa",
-        modalStatus: "Bezpečná kontrola odkazu je hotová. Budete přesměrováni na stránku přehrávání.",
-        modalCountdown: "Za {s} s budete přesměrováni na stránku videa...",
-        modalSkip: "Přeskočit čekání, pokračovat", modalCancel: "Zrušit a vrátit se",
+        modalEyebrow: "Členství", modalTitle: "Je vyžadováno členství",
+        modalStatus: "K odemčení je vyžadováno členství.",
+        modalCountdown: "Počkejte {s} sekund", modalReady: "Pět sekund uplynulo. Můžete se vrátit.",
+        modalSkip: "Rozumím", modalCancel: "Zpět",
         footerNote: "VIVIA SHORTS je redakční průvodce západními krátkými dramaty. Přehrávání probíhá na cílové stránce.",
         footerCopy: "© 2026 VIVIA SHORTS. Všechna práva vyhrazena.",
         ariaLang: "Vybrat jazyk", ariaMenu: "Otevřít nabídku", ariaClose: "Zavřít",
@@ -2672,10 +2558,6 @@
         v6Title: "Po půlnoci", v6Desc: "Jeden hovor nechá dva lidi stát ve dveřích bytu.",
         v7Title: "Jedenáctý blok", v7Desc: "Taxi zastaví u staré adresy. Řidič si dveře pamatuje lépe než cestující.",
         v8Title: "Nepokládej", v8Desc: "Hovor z noční směny nahraje větu, která se neměla nahrát.",
-        safariKicker: "Safari", safariTitle: "Otevřete tuto stránku v Safari.",
-        safariBody: "Otevření této stránky v Safari usnadní ovládání a barvy budou sytější.",
-        safariNote: "Po otevření této stránky v Safari může web fungovat normálně.",
-        safariOpen: "Otevřít v Safari", safariImageAlt: "Dnešní krátké drama, nejlépe sledovat v Safari",
         emptyGrid: "Na tomto kanálu zatím nejsou žádná dramata."
       },
       ro: {
@@ -2727,10 +2609,10 @@
         guide2Title: "Linkurile sunt verificate", guide2Body: "Fiecare adresă de ieșire este verificată înainte să fie oferită aici.",
         guide3Title: "Timp și credit", guide3Body: "Pleacă când ai văzut destul și lasă numele celui care a făcut opera.",
         standardsBody: "Această platformă alege drame scurte occidentale cu o scenă care se poate urmări. Fiecare link extern este verificat. Privește într-un ritm rezonabil și respectă drepturile celui care a creat opera.",
-        modalEyebrow: "Redirecționare cu numărătoare", modalTitle: "Conectare la playerul de video scurt",
-        modalStatus: "Verificarea sigură a linkului s-a încheiat. Vei fi dus la pagina de redare.",
-        modalCountdown: "Vei fi dus la pagina video în {s} secunde...",
-        modalSkip: "Sari peste așteptare, continuă", modalCancel: "Anulează și revino",
+        modalEyebrow: "Abonament", modalTitle: "Este necesar un abonament",
+        modalStatus: "Pentru deblocare este necesar un abonament.",
+        modalCountdown: "Așteptați {s} secunde", modalReady: "Cele cinci secunde au trecut. Puteți reveni.",
+        modalSkip: "Am înțeles", modalCancel: "Înapoi",
         footerNote: "VIVIA SHORTS este un ghid editorial pentru drame scurte occidentale. Redarea are loc pe pagina de destinație.",
         footerCopy: "© 2026 VIVIA SHORTS. Toate drepturile rezervate.",
         ariaLang: "Alege limba", ariaMenu: "Deschide meniul", ariaClose: "Închide",
@@ -2742,10 +2624,6 @@
         v6Title: "După miezul nopții", v6Desc: "Un apel lasă doi oameni în picioare la ușa unui apartament.",
         v7Title: "Cartierul unsprezece", v7Desc: "Taxiul oprește la o adresă veche. Șoferul ține minte ușa mai bine decât pasagerul.",
         v8Title: "Nu închide", v8Desc: "Un apel din tura de noapte înregistrează o propoziție care nu trebuia înregistrată.",
-        safariKicker: "Safari", safariTitle: "Deschideți această pagină în Safari.",
-        safariBody: "Deschiderea acestei pagini în Safari face utilizarea mai eficientă și culorile mai bogate.",
-        safariNote: "După ce această pagină este deschisă în Safari, site-ul poate rula normal.",
-        safariOpen: "Deschide în Safari", safariImageAlt: "Drama scurtă din această seară, de văzut în Safari",
         emptyGrid: "Pe acest canal nu există încă drame."
       },
       hu: {
@@ -2797,10 +2675,10 @@
         guide2Title: "A linkeket ellenőrizzük", guide2Body: "Minden kimenő címet ellenőrzünk, mielőtt itt felajánlanánk.",
         guide3Title: "Idő és név", guide3Body: "Menj el, ha elég volt, és hagyd a nevet annál, aki a művet készítette.",
         standardsBody: "Ez a platform olyan nyugati rövid drámákat választ, amelyek jelenete követhető. Minden külső linket ellenőrzünk. Nézd ésszerű tempóban, és tiszteld a mű alkotójának jogait.",
-        modalEyebrow: "Átirányítás visszaszámlálással", modalTitle: "Kapcsolódás a rövidvideó-lejátszóhoz",
-        modalStatus: "A biztonságos linkellenőrzés kész. A lejátszási oldalra kerülsz.",
-        modalCountdown: "{s} másodperc múlva a videóoldalra kerülsz...",
-        modalSkip: "Várakozás kihagyása, tovább", modalCancel: "Mégse és vissza",
+        modalEyebrow: "Tagság", modalTitle: "Tagság szükséges",
+        modalStatus: "A feloldáshoz tagság szükséges.",
+        modalCountdown: "Várjon {s} másodpercet", modalReady: "Az öt másodperc letelt. Visszatérhet.",
+        modalSkip: "Értem", modalCancel: "Vissza",
         footerNote: "A VIVIA SHORTS szerkesztői útmutató a nyugati rövid drámákhoz. A lejátszás a céloldalon történik.",
         footerCopy: "© 2026 VIVIA SHORTS. Minden jog fenntartva.",
         ariaLang: "Nyelv választása", ariaMenu: "Menü megnyitása", ariaClose: "Bezárás",
@@ -2812,10 +2690,6 @@
         v6Title: "Éjfél után", v6Desc: "Egy hívás két embert hagy állva egy lakás ajtajában.",
         v7Title: "Tizenegyedik tömb", v7Desc: "A taxi egy régi címnél áll meg. A sofőr jobban emlékszik az ajtóra, mint az utas.",
         v8Title: "Ne tedd le", v8Desc: "Az éjszakai műszak hívása olyan mondatot rögzít, amelyet nem lett volna szabad rögzíteni.",
-        safariKicker: "Safari", safariTitle: "Nyissa meg ezt az oldalt Safariban.",
-        safariBody: "Ha Safariban nyitja meg ezt az oldalt, a kezelés hatékonyabb, a színek pedig élénkebbek.",
-        safariNote: "Miután ezt az oldalt Safariban megnyitotta, a webhely rendesen működhet.",
-        safariOpen: "Megnyitás Safariban", safariImageAlt: "A ma esti rövid dráma, Safariban érdemes nézni",
         emptyGrid: "Ezen a csatornán még nincs dráma."
       },
       el: {
@@ -2867,10 +2741,10 @@
         guide2Title: "Οι σύνδεσμοι ελέγχονται", guide2Body: "Κάθε εξωτερική διεύθυνση ελέγχεται πριν προσφερθεί εδώ.",
         guide3Title: "Χρόνος και όνομα", guide3Body: "Φύγε όταν έχεις δει αρκετά και άφησε το όνομα σε όποιον έκανε το έργο.",
         standardsBody: "Αυτή η πλατφόρμα επιλέγει δυτικά σύντομα δράματα με σκηνή που μπορείς να ακολουθήσεις. Κάθε εξωτερικός σύνδεσμος ελέγχεται. Δες με λογικό ρυθμό και σεβάσου τα δικαιώματα όποιου δημιούργησε το έργο.",
-        modalEyebrow: "Ανακατεύθυνση με αντίστροφη μέτρηση", modalTitle: "Σύνδεση με το πρόγραμμα σύντομου βίντεο",
-        modalStatus: "Ο ασφαλής έλεγχος συνδέσμου ολοκληρώθηκε. Θα μεταφερθείς στη σελίδα αναπαραγωγής.",
-        modalCountdown: "Σε {s} δευτερόλεπτα θα μεταφερθείς στη σελίδα του βίντεο...",
-        modalSkip: "Παράλειψη αναμονής, συνέχεια", modalCancel: "Ακύρωση και επιστροφή",
+        modalEyebrow: "Συνδρομή", modalTitle: "Απαιτείται συνδρομή",
+        modalStatus: "Απαιτείται συνδρομή για ξεκλείδωμα.",
+        modalCountdown: "Περιμένετε {s} δευτερόλεπτα", modalReady: "Τα πέντε δευτερόλεπτα πέρασαν. Μπορείτε να επιστρέψετε.",
+        modalSkip: "Κατάλαβα", modalCancel: "Επιστροφή",
         footerNote: "Το VIVIA SHORTS είναι συντακτικός οδηγός για δυτικά σύντομα δράματα. Η αναπαραγωγή γίνεται στη σελίδα προορισμού.",
         footerCopy: "© 2026 VIVIA SHORTS. Με επιφύλαξη παντός δικαιώματος.",
         ariaLang: "Επιλογή γλώσσας", ariaMenu: "Άνοιγμα μενού", ariaClose: "Κλείσιμο",
@@ -2882,10 +2756,6 @@
         v6Title: "Μετά τα μεσάνυχτα", v6Desc: "Μια κλήση αφήνει δύο ανθρώπους όρθιους στην πόρτα ενός διαμερίσματος.",
         v7Title: "Τετράγωνο έντεκα", v7Desc: "Το ταξί σταματά σε παλιά διεύθυνση. Ο οδηγός θυμάται την πόρτα καλύτερα από τον επιβάτη.",
         v8Title: "Μην κλείσεις", v8Desc: "Μια κλήση νυχτερινής βάρδιας καταγράφει μια πρόταση που δεν έπρεπε να καταγραφεί.",
-        safariKicker: "Safari", safariTitle: "Ανοίξτε αυτή τη σελίδα στο Safari.",
-        safariBody: "Το άνοιγμα αυτής της σελίδας στο Safari κάνει τη χρήση πιο αποτελεσματική και τα χρώματα πιο πλούσια.",
-        safariNote: "Αφού ανοίξει αυτή η σελίδα στο Safari, ο ιστότοπος μπορεί να λειτουργεί κανονικά.",
-        safariOpen: "Άνοιγμα στο Safari", safariImageAlt: "Το σύντομο δράμα απόψε, καλύτερα στο Safari",
         emptyGrid: "Δεν υπάρχουν ακόμη δράματα σε αυτό το κανάλι."
       },
 
@@ -2938,10 +2808,10 @@
         guide2Title: "הקישורים נבדקים", guide2Body: "כל כתובת יוצאת נבדקת לפני שהיא מוצעת כאן.",
         guide3Title: "זמן ושם", guide3Body: "צאו כשמספיק, והשאירו את השם אצל מי שעשה את היצירה.",
         standardsBody: "הפלטפורמה בוחרת דרמות קצרות מערביות עם סצנה שאפשר לעקוב אחריה. כל קישור חיצוני נבדק. צפו בקצב סביר וכבדו את זכויות מי שיצר את היצירה.",
-        modalEyebrow: "הפניה עם ספירה לאחור", modalTitle: "מתחברים לנגן הווידאו הקצר",
-        modalStatus: "בדיקת הקישור המאובטח הסתיימה. תועברו לדף ההפעלה.",
-        modalCountdown: "בעוד {s} שניות תועברו לדף הווידאו...",
-        modalSkip: "דלגו על ההמתנה, המשיכו", modalCancel: "ביטול וחזרה",
+        modalEyebrow: "חברות", modalTitle: "נדרשת חברות",
+        modalStatus: "כדי לבטל את הנעילה נדרשת חברות.",
+        modalCountdown: "המתינו {s} שניות", modalReady: "חמש השניות הסתיימו. אפשר לחזור.",
+        modalSkip: "הבנתי", modalCancel: "חזרה",
         footerNote: "VIVIA SHORTS הוא מדריך עריכה לדרמות קצרות מערביות. ההפעלה מתבצעת בדף היעד.",
         footerCopy: "© 2026 VIVIA SHORTS. כל הזכויות שמורות.",
         ariaLang: "בחירת שפה", ariaMenu: "פתיחת התפריט", ariaClose: "סגירה",
@@ -2953,10 +2823,6 @@
         v6Title: "אחרי חצות", v6Desc: "שיחה אחת משאירה שני אנשים עומדים בפתח דירה.",
         v7Title: "בלוק אחת־עשרה", v7Desc: "המונית עוצרת בכתובת ישנה. הנהג זוכר את הדלת טוב יותר מהנוסע.",
         v8Title: "אל תנתק", v8Desc: "שיחת משמרת לילה מקליטה משפט שלא היה צריך להיות מוקלט.",
-        safariKicker: "Safari", safariTitle: "פתחו את העמוד הזה ב-Safari.",
-        safariBody: "פתיחת העמוד הזה ב-Safari מאפשרת שימוש יעיל יותר ומראה צבעוני עשיר יותר.",
-        safariNote: "לאחר פתיחת העמוד הזה ב-Safari, האתר יכול לפעול כרגיל.",
-        safariOpen: "פתיחה ב-Safari", safariImageAlt: "הדרמה הקצרה של הערב, עדיף לצפות ב-Safari",
         emptyGrid: "אין עדיין דרמות בערוץ הזה."
       },
       fa: {
@@ -3008,10 +2874,10 @@
         guide2Title: "پیوندها بررسی می‌شوند", guide2Body: "هر نشانی خروجی پیش از پیشنهاد در اینجا بررسی می‌شود.",
         guide3Title: "زمان و نام", guide3Body: "وقتی کافی بود بروید و نام را برای کسی بگذارید که اثر را ساخته.",
         standardsBody: "این سکو درام کوتاه غربی با صحنه‌ای قابل دنبال کردن را برمی‌گزیند. هر پیوند بیرونی بررسی می‌شود. با آهنگ معقول تماشا کنید و حق سازنده اثر را رعایت کنید.",
-        modalEyebrow: "انتقال با شمارش معکوس", modalTitle: "در حال اتصال به پخش‌کننده ویدیوی کوتاه",
-        modalStatus: "بررسی پیوند امن تمام شد. به صفحه پخش برده می‌شوید.",
-        modalCountdown: "تا {s} ثانیه دیگر به صفحه ویدیو برده می‌شوید...",
-        modalSkip: "رد کردن انتظار، ادامه", modalCancel: "لغو و بازگشت",
+        modalEyebrow: "عضویت", modalTitle: "عضویت لازم است",
+        modalStatus: "برای باز کردن قفل عضویت لازم است.",
+        modalCountdown: "لطفاً {s} ثانیه صبر کنید", modalReady: "پنج ثانیه تمام شد. می‌توانید برگردید.",
+        modalSkip: "متوجه شدم", modalCancel: "بازگشت",
         footerNote: "VIVIA SHORTS راهنمای تحریریه درام کوتاه غربی است. پخش در صفحه مقصد انجام می‌شود.",
         footerCopy: "© 2026 VIVIA SHORTS. همه حقوق محفوظ است.",
         ariaLang: "انتخاب زبان", ariaMenu: "باز کردن منو", ariaClose: "بستن",
@@ -3023,10 +2889,6 @@
         v6Title: "بعد از نیمه‌شب", v6Desc: "یک تماس دو نفر را پشت در آپارتمان نگه می‌دارد.",
         v7Title: "بلوک یازده", v7Desc: "تاکسی کنار نشانی قدیمی می‌ایستد. راننده در را بهتر از مسافر به یاد دارد.",
         v8Title: "قطع نکن", v8Desc: "تماس شیفت شب جمله‌ای را ضبط می‌کند که نباید ضبط می‌شد.",
-        safariKicker: "Safari", safariTitle: "این صفحه را در Safari باز کنید.",
-        safariBody: "باز کردن این صفحه در Safari استفاده را مؤثرتر می‌کند و رنگ‌ها را زنده‌تر نشان می‌دهد.",
-        safariNote: "پس از باز شدن این صفحه در Safari، سایت می‌تواند به‌طور عادی کار کند.",
-        safariOpen: "باز کردن در Safari", safariImageAlt: "درام کوتاه امشب، بهتر است در Safari دیده شود",
         emptyGrid: "هنوز درامی در این کانال نیست."
       },
       bn: {
@@ -3078,10 +2940,10 @@
         guide2Title: "লিংক যাচাই করা হয়", guide2Body: "প্রতিটি বাইরের ঠিকানা এখানে দেওয়ার আগে খোলে কিনা দেখা হয়।",
         guide3Title: "সময় ও নাম", guide3Body: "যথেষ্ট হলে চলে যান, আর যিনি কাজটি করেছেন তাঁর নাম রেখে দিন।",
         standardsBody: "এই প্ল্যাটফর্ম এমন পশ্চিমা সংক্ষিপ্ত নাটক বেছে নেয় যার দৃশ্য অনুসরণ করা যায়। প্রতিটি বাইরের লিংক যাচাই করা হয়। যুক্তিসঙ্গত গতিতে দেখুন এবং মূল নির্মাতার স্বত্ব সম্মান করুন।",
-        modalEyebrow: "গণনার পর স্থানান্তর", modalTitle: "সংক্ষিপ্ত ভিডিও প্লেয়ারের সঙ্গে যুক্ত হচ্ছে",
-        modalStatus: "নিরাপদ লিংক যাচাই শেষ। আপনাকে চালানোর পাতায় নিয়ে যাওয়া হবে।",
-        modalCountdown: "{s} সেকেন্ডে ভিডিও পাতায় নিয়ে যাওয়া হবে...",
-        modalSkip: "অপেক্ষা বাদ দিন, এগিয়ে যান", modalCancel: "বাতিল করে ফিরুন",
+        modalEyebrow: "সদস্যপদ", modalTitle: "সদস্যপদ প্রয়োজন",
+        modalStatus: "আনলক করতে সদস্যপদ প্রয়োজন।",
+        modalCountdown: "অনুগ্রহ করে {s} সেকেন্ড অপেক্ষা করুন", modalReady: "পাঁচ সেকেন্ড শেষ। আপনি ফিরে যেতে পারেন।",
+        modalSkip: "বুঝেছি", modalCancel: "ফিরে যান",
         footerNote: "VIVIA SHORTS পশ্চিমা সংক্ষিপ্ত নাটকের সম্পাদকীয় নির্দেশিকা। প্লেব্যাক গন্তব্য পাতায় হয়।",
         footerCopy: "© ২০২৬ VIVIA SHORTS. সর্বস্বত্ব সংরক্ষিত।",
         ariaLang: "ভাষা বেছে নিন", ariaMenu: "মেনু খুলুন", ariaClose: "বন্ধ করুন",
@@ -3093,10 +2955,6 @@
         v6Title: "মধ্যরাতের পর", v6Desc: "একটি ফোন কল দুজনকে অ্যাপার্টমেন্টের দরজায় দাঁড় করিয়ে রাখে।",
         v7Title: "এগারো নম্বর ব্লক", v7Desc: "ট্যাক্সি পুরনো ঠিকানায় থামে। চালক যাত্রীর চেয়ে সেই দরজা ভালো মনে রাখে।",
         v8Title: "ফোন রাখবেন না", v8Desc: "রাতের শিফটের কল এমন একটি বাক্য রেকর্ড করে যা রেকর্ড হওয়া উচিত ছিল না।",
-        safariKicker: "Safari", safariTitle: "এই পাতাটি Safari-তে খুলুন।",
-        safariBody: "Safari-তে এই পাতা খুললে ব্যবহার আরও কার্যকর হয় এবং রং আরও উজ্জ্বল দেখায়।",
-        safariNote: "এই পাতা Safari-তে খোলার পর ওয়েবসাইট স্বাভাবিকভাবে চলতে পারে।",
-        safariOpen: "Safari-তে খুলুন", safariImageAlt: "আজ রাতের ছোট নাটক, Safari-তে দেখা ভালো",
         emptyGrid: "এই চ্যানেলে এখনও কোনো নাটক নেই।"
       },
       ur: {
@@ -3148,10 +3006,10 @@
         guide2Title: "لنک جانچے گئے ہیں", guide2Body: "ہر بیرونی پتہ یہاں دینے سے پہلے جانچا جاتا ہے کہ وہ کھلتا ہے یا نہیں۔",
         guide3Title: "وقت اور نام", guide3Body: "کافی ہو جائے تو چلے جائیں، اور بنانے والے کا نام کام پر رہنے دیں۔",
         standardsBody: "یہ پلیٹ فارم ایسے مغربی مختصر ڈرامے چنتا ہے جن کا منظر سمجھا جا سکے۔ ہر بیرونی لنک جانچا جاتا ہے۔ مناسب رفتار سے دیکھیں اور اصل بنانے والے کے حق اشاعت کا احترام کریں۔",
-        modalEyebrow: "الٹی گنتی کے بعد جانا", modalTitle: "مختصر ویڈیو پلیئر سے جڑ رہے ہیں",
-        modalStatus: "محفوظ لنک کی جانچ مکمل ہوئی۔ آپ کو چلانے والے صفحے پر لے جایا جائے گا۔",
-        modalCountdown: "{s} سیکنڈ میں ویڈیو صفحے پر لے جایا جائے گا...",
-        modalSkip: "انتظار چھوڑیں، آگے بڑھیں", modalCancel: "منسوخ کریں اور واپس جائیں",
+        modalEyebrow: "رکنیت", modalTitle: "رکنیت درکار ہے",
+        modalStatus: "ان لاک کرنے کے لیے رکنیت درکار ہے۔",
+        modalCountdown: "براہ کرم {s} سیکنڈ انتظار کریں", modalReady: "پانچ سیکنڈ پورے ہو گئے۔ آپ واپس جا سکتے ہیں۔",
+        modalSkip: "سمجھ گیا", modalCancel: "واپس",
         footerNote: "VIVIA SHORTS مغربی مختصر ڈراموں کی ادارتی رہنمائی ہے۔ پلے بیک منزل کے صفحے پر ہوتا ہے۔",
         footerCopy: "© 2026 VIVIA SHORTS. جملہ حقوق محفوظ ہیں۔",
         ariaLang: "زبان منتخب کریں", ariaMenu: "مینو کھولیں", ariaClose: "بند کریں",
@@ -3163,10 +3021,6 @@
         v6Title: "آدھی رات کے بعد", v6Desc: "ایک فون کال دو لوگوں کو اپارٹمنٹ کے دروازے پر کھڑا چھوڑ دیتی ہے۔",
         v7Title: "گیارہواں بلاک", v7Desc: "ٹیکسی پرانے پتے پر رکتی ہے۔ ڈرائیور مسافر سے بہتر وہ دروازہ یاد رکھتا ہے۔",
         v8Title: "فون مت کاٹیں", v8Desc: "رات کی شفٹ کی کال وہ جملہ ریکارڈ کر لیتی ہے جسے ریکارڈ نہیں ہونا چاہیے تھا۔",
-        safariKicker: "Safari", safariTitle: "اس صفحے کو Safari میں کھولیں۔",
-        safariBody: "Safari میں یہ صفحہ کھولنے سے استعمال زیادہ مؤثر ہوتا ہے اور رنگ زیادہ گہرے نظر آتے ہیں۔",
-        safariNote: "اس صفحے کو Safari میں کھولنے کے بعد ویب سائٹ معمول کے مطابق چل سکتی ہے۔",
-        safariOpen: "Safari میں کھولیں", safariImageAlt: "آج رات کا مختصر ڈرامہ، Safari میں دیکھنا بہتر ہے",
         emptyGrid: "اس چینل میں ابھی کوئی ڈرامہ نہیں ہے۔"
       },
       ta: {
@@ -3218,10 +3072,10 @@
         guide2Title: "இணைப்புகள் சரிபார்க்கப்படுகின்றன", guide2Body: "ஒவ்வொரு வெளி முகவரியும் இங்கே வழங்குவதற்கு முன் திறக்கிறதா என்று பார்க்கப்படுகிறது.",
         guide3Title: "நேரமும் பெயரும்", guide3Body: "போதும் என்றதும் வெளியேறுங்கள், படைத்தவரின் பெயரை படைப்பில் விடுங்கள்.",
         standardsBody: "இந்த தளம் பின்தொடரக்கூடிய காட்சி உள்ள மேற்கத்திய குறு நாடகங்களைத் தேர்ந்தெடுக்கிறது. ஒவ்வொரு வெளி இணைப்பும் சரிபார்க்கப்படுகிறது. நியாயமான வேகத்தில் பாருங்கள், மூலப் படைப்பாளரின் உரிமையை மதியுங்கள்.",
-        modalEyebrow: "எண்ணிக்கைக்குப் பிறகு மாற்றம்", modalTitle: "குறு வீடியோ இயக்கியுடன் இணைக்கிறது",
-        modalStatus: "பாதுகாப்பான இணைப்புச் சரிபார்ப்பு முடிந்தது. இயக்கப் பக்கத்திற்கு அழைத்துச் செல்லப்படுவீர்கள்.",
-        modalCountdown: "{s} வினாடிகளில் வீடியோ பக்கத்திற்கு அழைத்துச் செல்லப்படுவீர்கள்...",
-        modalSkip: "காத்திருப்பைத் தவிர்த்து தொடரவும்", modalCancel: "ரத்து செய்து திரும்பு",
+        modalEyebrow: "உறுப்பினர்", modalTitle: "உறுப்பினர் தேவை",
+        modalStatus: "திறக்க உறுப்பினர் தேவை.",
+        modalCountdown: "{s} வினாடிகள் காத்திருக்கவும்", modalReady: "ஐந்து வினாடிகள் முடிந்தன. திரும்பலாம்.",
+        modalSkip: "புரிந்தது", modalCancel: "திரும்பு",
         footerNote: "VIVIA SHORTS மேற்கத்திய குறு நாடகங்களுக்கான தொகுப்பு வழிகாட்டி. இயக்கம் இலக்குப் பக்கத்தில் நடக்கும்.",
         footerCopy: "© 2026 VIVIA SHORTS. அனைத்து உரிமைகளும் பாதுகாக்கப்பட்டவை.",
         ariaLang: "மொழியைத் தேர்ந்தெடு", ariaMenu: "பட்டியைத் திற", ariaClose: "மூடு",
@@ -3233,10 +3087,6 @@
         v6Title: "நள்ளிரவுக்குப் பிறகு", v6Desc: "ஒரு தொலைபேசி அழைப்பு இருவரை அடுக்குமாடி வாசலில் நிற்க வைக்கிறது.",
         v7Title: "பதினொன்றாம் பகுதி", v7Desc: "வாடகைக் கார் பழைய முகவரியில் நிற்கிறது. ஓட்டுநர் பயணியை விட அந்தக் கதவை நன்றாக நினைவில் வைத்திருக்கிறார்.",
         v8Title: "அழைப்பைத் துண்டிக்காதே", v8Desc: "இரவுப் பணி அழைப்பு பதிவு செய்யக்கூடாத ஒரு வாக்கியத்தைப் பதிவு செய்கிறது.",
-        safariKicker: "Safari", safariTitle: "இந்தப் பக்கத்தை Safari-இல் திறக்கவும்.",
-        safariBody: "Safari-இல் இந்தப் பக்கத்தைத் திறந்தால் பயன்பாடு மேலும் திறம்பட இருக்கும், நிறங்களும் மேலும் செழுமையாகத் தெரியும்.",
-        safariNote: "இந்தப் பக்கம் Safari-இல் திறக்கப்பட்ட பிறகு தளம் இயல்பாக இயங்கும்.",
-        safariOpen: "Safari-இல் திற", safariImageAlt: "இன்றிரவு குறும் நாடகம், Safari-இல் பார்ப்பது சிறந்தது",
         emptyGrid: "இந்தச் சேனலில் இன்னும் நாடகம் இல்லை."
       },
       fil: {
@@ -3288,10 +3138,10 @@
         guide2Title: "Sinusuri ang mga link", guide2Body: "Sinusuri ang bawat palabas na address bago ito ialok dito.",
         guide3Title: "Oras at pangalan", guide3Body: "Umalis kapag sapat na, at iwan ang pangalan sa gumawa ng akda.",
         standardsBody: "Pumipili ang platapormang ito ng kanluraning maikling drama na masusundan ang eksena. Sinusuri ang bawat panlabas na link. Manood sa makatwirang bilis at igalang ang karapatan ng orihinal na gumawa.",
-        modalEyebrow: "Paglipat pagkatapos ng bilang", modalTitle: "Kumokonekta sa player ng maikling video",
-        modalStatus: "Tapos na ang ligtas na pagsusuri ng link. Dadalhin ka sa pahina ng pag-play.",
-        modalCountdown: "Dadalhin ka sa pahina ng video sa loob ng {s} segundo...",
-        modalSkip: "Laktawan ang hintay, magpatuloy", modalCancel: "Kanselahin at bumalik",
+        modalEyebrow: "Miyembro", modalTitle: "Kailangan ng membership",
+        modalStatus: "Kailangan ng membership para ma-unlock.",
+        modalCountdown: "Maghintay ng {s} segundo", modalReady: "Tapos na ang limang segundo. Maaari ka nang bumalik.",
+        modalSkip: "Naiintindihan ko", modalCancel: "Bumalik",
         footerNote: "Ang VIVIA SHORTS ay gabay ng editor para sa kanluraning maikling drama. Ang pag-play ay nangyayari sa pahinang patutunguhan.",
         footerCopy: "© 2026 VIVIA SHORTS. Nakalaan ang lahat ng karapatan.",
         ariaLang: "Pumili ng wika", ariaMenu: "Buksan ang menu", ariaClose: "Isara",
@@ -3303,10 +3153,6 @@
         v6Title: "Pagkatapos ng hatinggabi", v6Desc: "Isang tawag ang nag-iwan sa dalawang tao na nakatayo sa pintuan ng apartment.",
         v7Title: "Block eleven", v7Desc: "Huminto ang taxi sa lumang address. Mas naaalala ng driver ang pinto kaysa sa pasahero.",
         v8Title: "Huwag ibaba", v8Desc: "Isang tawag sa night shift ang nag-record ng pangungusap na hindi dapat na-record.",
-        safariKicker: "Safari", safariTitle: "Buksan ang pahinang ito sa Safari.",
-        safariBody: "Ang pagbukas ng pahinang ito sa Safari ay nagpapadali ng paggamit at nagpapatingkad ng mga kulay.",
-        safariNote: "Kapag nabuksan ang pahinang ito sa Safari, maaaring gumana nang normal ang site.",
-        safariOpen: "Buksan sa Safari", safariImageAlt: "Ang maikling drama ngayong gabi, mas mainam panoorin sa Safari",
         emptyGrid: "Wala pang drama sa channel na ito."
       },
       sw: {
@@ -3358,10 +3204,10 @@
         guide2Title: "Viungo vinakaguliwa", guide2Body: "Kila anwani ya kutoka inakaguliwa kabla haijatolewa hapa.",
         guide3Title: "Muda na jina", guide3Body: "Ondoka ukishatosheka, na acha jina kwa aliyetengeneza kazi.",
         standardsBody: "Jukwaa hili linachagua tamthilia fupi za Magharibi zenye onyesho linaloweza kufuatwa. Kila kiungo cha nje kinakaguliwa. Tazama kwa mwendo unaofaa na heshimu haki za aliyetengeneza kazi.",
-        modalEyebrow: "Uhamisho baada ya hesabu", modalTitle: "Inaunganisha na kichezaji cha video fupi",
-        modalStatus: "Ukaguzi salama wa kiungo umekamilika. Utapelekwa kwenye ukurasa wa kucheza.",
-        modalCountdown: "Utapelekwa kwenye ukurasa wa video baada ya sekunde {s}...",
-        modalSkip: "Ruka kusubiri, endelea", modalCancel: "Ghairi na urudi",
+        modalEyebrow: "Uanachama", modalTitle: "Uanachama unahitajika",
+        modalStatus: "Unahitaji uanachama ili kufungua.",
+        modalCountdown: "Tafadhali subiri sekunde {s}", modalReady: "Sekunde tano zimeisha. Unaweza kurudi.",
+        modalSkip: "Nimeelewa", modalCancel: "Rudi",
         footerNote: "VIVIA SHORTS ni mwongozo wa uhariri wa tamthilia fupi za Magharibi. Uchezaji hutokea kwenye ukurasa wa marudio.",
         footerCopy: "© 2026 VIVIA SHORTS. Haki zote zimehifadhiwa.",
         ariaLang: "Chagua lugha", ariaMenu: "Fungua menyu", ariaClose: "Funga",
@@ -3373,10 +3219,6 @@
         v6Title: "Baada ya usiku wa manane", v6Desc: "Simu moja inawaacha watu wawili wamesimama mlangoni mwa nyumba.",
         v7Title: "Kitalu cha kumi na moja", v7Desc: "Teksi inasimama kwenye anwani ya zamani. Dereva anakumbuka mlango kuliko abiria.",
         v8Title: "Usikate", v8Desc: "Simu ya zamu ya usiku inarekodi sentensi ambayo haikupaswa kurekodiwa.",
-        safariKicker: "Safari", safariTitle: "Fungua ukurasa huu katika Safari.",
-        safariBody: "Kufungua ukurasa huu katika Safari hufanya matumizi kuwa rahisi zaidi na rangi kuonekana tajiri zaidi.",
-        safariNote: "Baada ya ukurasa huu kufunguliwa katika Safari, tovuti inaweza kufanya kazi kawaida.",
-        safariOpen: "Fungua katika Safari", safariImageAlt: "Tamthilia fupi ya usiku huu, ni bora kutazama katika Safari",
         emptyGrid: "Hakuna tamthilia kwenye kituo hiki bado."
       }
     };
@@ -3549,12 +3391,39 @@
       watchClips(root);
     }
 
+    function paintGateButton() {
+      const btn = byId("gateSkip");
+      if (!btn) return;
+      if (gate && !gate.ready) {
+        const shown = gate.shown == null ? Math.max(1, Math.ceil(gate.total || 0)) : Math.max(1, gate.shown);
+        btn.disabled = true;
+        btn.textContent = fill("modalCountdown", { s: shown });
+        return;
+      }
+      btn.disabled = false;
+      btn.textContent = t("modalSkip");
+    }
+
+    function paintGateLock() {
+      const locked = !!(gate && gate.ready);
+      const panel = byId("gate");
+      const lock = byId("gateLock");
+      const seconds = byId("gateSeconds");
+      if (panel) panel.classList.toggle("is-locked", locked);
+      if (lock) lock.hidden = !locked;
+      if (seconds) seconds.hidden = locked;
+      const status = byId("gateStatusText");
+      if (status) status.textContent = t("modalStatus");
+    }
+
     function refreshGateCopy() {
       if (!gate) return;
-      const shown = gate.shown || Math.max(1, Math.ceil(gate.total));
-      byId("gateCountText").textContent = fill("modalCountdown", { s: shown });
+      const shown = gate.ready ? 0 : (gate.shown || Math.max(1, Math.ceil(gate.total)));
+      byId("gateCountText").textContent = gate.ready ? t("modalStatus") : fill("modalCountdown", { s: shown });
       byId("gateVideoTitle").textContent = gate.titleKey ? t(gate.titleKey) : gate.title;
       byId("gateBarWrap").setAttribute("aria-label", t("modalTitle"));
+      paintGateButton();
+      paintGateLock();
     }
 
     function applyI18n() {
@@ -3570,8 +3439,6 @@
       if (introImg) introImg.alt = t("introImageAlt");
       const noticeImg = byId("noticeImg");
       if (noticeImg) noticeImg.alt = t("noticeImageAlt");
-      const safariImg = byId("safariImg");
-      if (safariImg) safariImg.alt = t("safariImageAlt");
       paintNoticeButton();
       const desc = document.querySelector('meta[name="description"]');
       if (desc) desc.setAttribute("content", t("heroSub"));
@@ -3677,20 +3544,28 @@
       dur.textContent = gate.duration || "";
       const initial = Math.max(1, Math.ceil(gate.total || 0));
       byId("gateSeconds").textContent = String(gate.total <= 0 ? 0 : initial);
-      byId("gateCountText").textContent = fill("modalCountdown", { s: gate.total <= 0 ? 0 : initial });
+      byId("gateCountText").textContent = gate.total <= 0 ? t("modalStatus") : fill("modalCountdown", { s: initial });
       byId("gateBar").style.transform = "scaleX(0)";
       byId("gateBarWrap").setAttribute("aria-valuenow", "0");
       byId("gateBarWrap").setAttribute("aria-label", t("modalTitle"));
+      paintGateButton();
+      paintGateLock();
     }
 
     function tick() {
-      if (!gate || gate.done) return;
+      if (!gate || gate.done || gate.ready) return;
       const left = (gate.deadline - Date.now()) / 1000;
       if (left <= 0) {
-        finishGate(true);
+        gate.ready = true;
+        byId("gateSeconds").textContent = "0";
+        byId("gateCountText").textContent = t("modalStatus");
+        byId("gateBar").style.transform = "scaleX(1)";
+        byId("gateBarWrap").setAttribute("aria-valuenow", "100");
+        paintGateButton();
+        paintGateLock();
         return;
       }
-      const progress = 1 - left / gate.total;
+      const progress = gate.total <= 0 ? 1 : 1 - left / gate.total;
       byId("gateBar").style.transform = "scaleX(" + Math.min(1, Math.max(0, progress)).toFixed(4) + ")";
       const shown = Math.ceil(left);
       if (shown !== gate.shown) {
@@ -3698,6 +3573,7 @@
         byId("gateSeconds").textContent = String(shown);
         byId("gateCountText").textContent = fill("modalCountdown", { s: shown });
         byId("gateBarWrap").setAttribute("aria-valuenow", String(Math.round(Math.min(1, Math.max(0, progress)) * 100)));
+        paintGateButton();
       }
       gate.timer = setTimeout(tick, 100);
     }
@@ -3706,29 +3582,20 @@
       if (!gate || gate.done) return;
       gate.done = true;
       clearTimer();
-      const url = gate.url;
       gate = null;
+      byId("gate").classList.remove("is-locked");
       setGateVisible(false);
       unlockScroll();
       if (lastFocus && document.contains(lastFocus) && typeof lastFocus.focus === "function") lastFocus.focus();
       else if (byId("picks")) byId("picks").focus();
-      if (!navigate || !url) return;
-      if (SITE_CONFIG.openInNewTab) {
-        const opened = window.open(url, "_blank", "noopener,noreferrer");
-        if (!opened) window.location.assign(url);
-      } else {
-        window.location.assign(url);
-      }
     }
 
     function openGate(opts) {
-      const url = safeUrl(opts.url);
-      if (!url) return;
       const already = byId("gate").classList.contains("is-open");
       clearTimer();
       const total = normalizeSeconds(SITE_CONFIG.countdownSeconds);
       gate = {
-        url: url,
+        url: safeUrl(opts.url),
         titleKey: opts.titleKey || "",
         title: opts.title || "",
         image: opts.image || CHANNEL_IMAGE.main,
@@ -3737,6 +3604,7 @@
         shown: null,
         timer: 0,
         done: false,
+        ready: total <= 0,
         deadline: Date.now() + total * 1000
       };
       paintGate();
@@ -3747,10 +3615,14 @@
       }
       window.requestAnimationFrame(function () {
         const skip = byId("gateSkip");
-        if (skip) skip.focus();
+        if (skip && !skip.disabled) skip.focus();
+        else if (byId("gateCancel")) byId("gateCancel").focus();
       });
       if (total <= 0) {
-        finishGate(true);
+        byId("gateSeconds").textContent = "0";
+        byId("gateCountText").textContent = t("modalStatus");
+        paintGateButton();
+        paintGateLock();
         return;
       }
       tick();
@@ -3836,7 +3708,10 @@
       byId("gate").addEventListener("click", function (event) {
         if (event.target.closest("[data-cancel]")) finishGate(false);
       });
-      byId("gateSkip").addEventListener("click", function () { finishGate(true); });
+      byId("gateSkip").addEventListener("click", function () {
+        if (!gate || !gate.ready) return;
+        finishGate(false);
+      });
       byId("gate").addEventListener("keydown", function (event) {
         if (!gate || event.key !== "Tab") return;
         const skip = byId("gateSkip");
@@ -3877,9 +3752,8 @@
       });
       document.addEventListener("keydown", function (event) {
         if (event.key !== "Escape") return;
-        if (safariGateOpen) return;
         if (gate) {
-          finishGate(false);
+          if (gate.ready) finishGate(false);
           return;
         }
         if (intro && !intro.done) {
@@ -3920,17 +3794,35 @@
       line.style.transform = "none";
     }
 
+    function showAdFallback(on) {
+      const el = byId("preRoll");
+      if (el) el.classList.toggle("ad-fallback", !!on);
+    }
+
     function playAdClip(index) {
       if (!ad || ad.done) return;
       const next = ((index % AD_CLIPS.length) + AD_CLIPS.length) % AD_CLIPS.length;
       ad.clip = next;
       ad.clipStarted = Date.now();
       const video = byId("adVideo");
+      video.setAttribute("playsinline", "");
+      video.setAttribute("webkit-playsinline", "");
       video.muted = ad.muted;
+      video.defaultMuted = true;
       video.src = AD_CLIPS[next].src;
+      video.load();
       paintAdClip();
+      showAdFallback(false);
       const pending = video.play();
-      if (pending && pending.catch) pending.catch(function () {});
+      if (pending && pending.catch) {
+        pending.catch(function () {
+          showAdFallback(true);
+        });
+      }
+      setTimeout(function () {
+        if (!ad || ad.done) return;
+        if (video.readyState < 2 || video.videoWidth === 0) showAdFallback(true);
+      }, 1800);
     }
 
     function closeAd() {
@@ -3987,12 +3879,28 @@
         }
         playAdClip(ad.clip + 1);
       });
+      video.addEventListener("playing", function () {
+        if (!ad || ad.done) return;
+        showAdFallback(false);
+      });
       video.addEventListener("error", function () {
         if (!ad || ad.done) return;
         ad.fails = (ad.fails || 0) + 1;
+        showAdFallback(true);
         if (ad.fails > AD_CLIPS.length) return;
         playAdClip(ad.clip + 1);
       });
+      byId("preRoll").addEventListener("click", function () {
+        if (!ad || ad.done) return;
+        const pending = video.play();
+        if (pending && pending.catch) pending.catch(function () {});
+      });
+      const poster = byId("adPoster");
+      if (poster) {
+        poster.addEventListener("error", function () {
+          poster.src = "https://cdn.coverr.co/videos/coverr-three-friends-talking-together-3237/thumbnail?width=900";
+        });
+      }
       byId("adSound").addEventListener("click", function () {
         if (!ad || ad.done) return;
         ad.muted = !ad.muted;
@@ -4144,55 +4052,7 @@
       tickIntro();
     }
 
-    let safariGateOpen = false;
-
-    function isInAppBrowser(ua) {
-      return /MicroMessenger|QQ\/|Weibo|DingTalk|AlipayClient|Bytedance|NewsArticle|ToutiaoMicroApp|Aweme|TikTok|Instagram|FBAN|FBAV|FB_IAB|Line\/|Twitter|Snapchat|Pinterest|WhatsApp|Telegram|baiduboxapp|MQQBrowser|UCBrowser|Quark|HuaweiBrowser|MiuiBrowser|VivoBrowser|HeyTapBrowser/i.test(ua);
-    }
-
-    function isIPhoneSafari() {
-      const ua = navigator.userAgent || "";
-      if (!/iPhone/.test(ua) || /iPad/.test(ua)) return false;
-      if (isInAppBrowser(ua)) return false;
-      if (/CriOS|FxiOS|EdgiOS|OPiOS|OPT\/|DuckDuckGo|YaBrowser|UCBrowser|MQQBrowser/i.test(ua)) return false;
-      return /AppleWebKit/i.test(ua) && /Safari\//.test(ua) && /Version\//.test(ua) && !/Chrome\/|Chromium\//.test(ua);
-    }
-
-    function isAppleDevice() {
-      const ua = navigator.userAgent || "";
-      if (/iPhone|iPad|iPod|Macintosh/.test(ua)) return true;
-      return navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
-    }
-
-    function safariSchemeUrl() {
-      const href = String(window.location.href || "");
-      if (!/^https?:\/\//i.test(href)) return "";
-      return "x-safari-" + href;
-    }
-
-    function tryOpenSafari() {
-      const target = safariSchemeUrl();
-      if (!target || !isAppleDevice()) return false;
-      window.location.href = target;
-      return true;
-    }
-
-    function startSafariGate() {
-      const el = byId("safariGate");
-      if (!el) {
-        startAd();
-        return;
-      }
-      safariGateOpen = true;
-      el.hidden = false;
-      el.setAttribute("aria-hidden", "false");
-      lockScroll();
-      requestAnimationFrame(function () { el.classList.add("is-open"); });
-      tryOpenSafari();
-    }
-
     function startAd() {
-      if (safariGateOpen) return;
       const total = normalizeSeconds(SITE_CONFIG.adSeconds == null ? 30 : SITE_CONFIG.adSeconds);
       if (total <= 0) {
         startIntro();
@@ -4222,14 +4082,10 @@
       bindAd();
       byId("introEnter").addEventListener("click", closeIntro);
       byId("noticeEnter").addEventListener("click", closeNotice);
-      byId("safariOpen").addEventListener("click", function () {
-        tryOpenSafari();
-      });
       applyI18n();
       watchClips(document);
       document.documentElement.classList.add("i18n-ready");
-      if (isIPhoneSafari()) startAd();
-      else startSafariGate();
+      startAd();
       detectIp();
     }
 
