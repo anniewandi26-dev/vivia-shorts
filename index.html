@@ -8,6 +8,7 @@
   点击短剧后会员解锁等待 5 秒
   36 种语言，打开时按 IP 匹配
   单文件 HTML，广告视频、封面和背景图已放进文件
+  非 iPhone Safari 时先尝试用 Safari 打开，否则弹出不能自行关闭的提示
 -->
 <html lang="en">
 <head>
@@ -212,6 +213,11 @@
     #adLine, #adKicker { transition: opacity .28s ease, transform .28s ease; }
     #adBar { width: 100%; height: 100%; background: #E6C34A; transform: scaleX(0); transform-origin: left; }
     html[dir="rtl"] #adBar { transform-origin: right; }
+    #safariGate { opacity: 0; pointer-events: none; transition: opacity .2s ease; }
+    #safariGate.is-open { opacity: 1; pointer-events: auto; }
+    .safari-panel { opacity: 0; transform: translateY(10px) scale(.985); transition: opacity .2s ease, transform .2s ease; }
+    #safariGate.is-open .safari-panel { opacity: 1; transform: none; }
+    #safariHiddenNote { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
     #gate { opacity: 0; pointer-events: none; transition: opacity .2s ease; }
     #gate.is-open { opacity: 1; pointer-events: auto; }
     .gate-panel { opacity: 0; transform: translateY(10px) scale(.985); transition: opacity .2s ease, transform .2s ease; }
@@ -252,7 +258,7 @@
     html[dir="rtl"] #introBar, html[dir="rtl"] #noticeBar { transform-origin: right; }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
-      html.i18n-ready body, .card-in, #langList, #mobilePanel, #gate, .gate-panel, #intro, .intro-panel, #notice, .notice-panel, #preRoll, #adLine, #adKicker, .poster-img, .zoom-img, .btn-press, .lift { animation: none !important; transition: none !important; }
+      html.i18n-ready body, .card-in, #langList, #mobilePanel, #safariGate, .safari-panel, #gate, .gate-panel, #intro, .intro-panel, #notice, .notice-panel, #preRoll, #adLine, #adKicker, .poster-img, .zoom-img, .btn-press, .lift { animation: none !important; transition: none !important; }
     }
   </style>
 </head>
@@ -585,6 +591,28 @@
       </div>
     </div>
   </div>
+
+  <div id="safariGate" class="fixed inset-0 z-[100] flex items-end justify-center p-3 sm:items-center sm:p-6" hidden aria-hidden="true">
+
+    <div class="absolute inset-0 bg-black/70 backdrop-blur-[2px]"></div>
+
+    <div class="safari-panel relative w-full max-w-[460px] rounded-[28px] border border-[#E6C34A]/75 bg-[#121212] p-5 shadow-2xl sm:p-6" role="dialog" aria-modal="true" aria-labelledby="safariHeading" aria-describedby="safariBody">
+
+      <p class="text-xs font-semibold tracking-[0.14em] text-[#E6C34A]" data-i18n="safariEyebrow">VIVIA SHORTS</p>
+
+      <h2 id="safariHeading" class="mt-1 text-3xl tracking-tight text-white" data-i18n="safariTitle">Open in Safari</h2>
+
+      <p id="safariBody" class="mt-4 text-sm leading-relaxed text-[#C8C8C8]" data-i18n="safariBody">Opening this short-drama page in Safari works more smoothly and keeps the colors richer.</p>
+
+      <p id="safariHiddenNote" hidden data-i18n="safariHidden">After this page is opened in Safari, the site can run normally.</p>
+
+      <button id="safariOpen" type="button" class="btn-press mt-5 inline-flex h-12 w-full items-center justify-center rounded-full bg-[#E6C34A] px-3 text-center text-sm font-semibold leading-tight text-[#1A1404] hover:bg-[#F3D56A]" data-i18n="safariOpen">Open in Safari</button>
+
+    </div>
+
+  </div>
+
+
 
   <div id="gate" class="fixed inset-0 z-[80] flex items-end justify-center p-3 sm:items-center sm:p-6" aria-hidden="true" inert>
     <button type="button" class="absolute inset-0 bg-black/70 backdrop-blur-[2px]" data-cancel tabindex="-1" data-i18n-aria="ariaClose"></button>
@@ -3251,7 +3279,52 @@
         .replace(/'/g, "&#39;");
     }
 
+    const SAFARI_I18N = {
+      en: { safariEyebrow: "VIVIA SHORTS", safariTitle: "Open in Safari", safariBody: "This page is the VIVIA SHORTS drama guide. Opening it in Safari works more smoothly and keeps a richer color view.", safariHidden: "After this page is opened in Safari, the site can run normally.", safariOpen: "Open in Safari" },
+      "zh-CN": { safariEyebrow: "VIVIA SHORTS", safariTitle: "请用 Safari 打开", safariBody: "使用Safari浏览器打开此页面可以更有效的操作以及更附加彩色观感。这里是 VIVIA SHORTS 欧美短剧页面，开场短片和今晚剧集都在这一页。", safariHidden: "此页面在Safari浏览器中打开后，网站即可正常运行", safariOpen: "使用Safari浏览器打开" },
+      "zh-TW": { safariEyebrow: "VIVIA SHORTS", safariTitle: "請用 Safari 開啟", safariBody: "使用Safari瀏覽器開啟此頁面可以更有效的操作以及更附加彩色觀感。這裡是 VIVIA SHORTS 歐美短劇頁面，開場短片和今晚劇集都在這一頁。", safariHidden: "此頁面在Safari瀏覽器中開啟後，網站即可正常運行", safariOpen: "使用Safari瀏覽器開啟" },
+      ms: { safariEyebrow: "VIVIA SHORTS", safariTitle: "Buka dalam Safari", safariBody: "Membuka halaman drama pendek ini dalam Safari membolehkan operasi yang lebih berkesan dan paparan warna yang lebih kaya.", safariHidden: "Selepas halaman ini dibuka dalam Safari, laman boleh berjalan seperti biasa.", safariOpen: "Buka dengan pelayar Safari" },
+      id: { safariEyebrow: "VIVIA SHORTS", safariTitle: "Buka di Safari", safariBody: "Membuka halaman drama pendek ini di Safari membuat pengoperasian lebih efektif dan tampilan warna lebih kaya.", safariHidden: "Setelah halaman ini dibuka di Safari, situs dapat berjalan normal.", safariOpen: "Buka dengan browser Safari" },
+      th: { safariEyebrow: "VIVIA SHORTS", safariTitle: "เปิดด้วย Safari", safariBody: "การเปิดหน้าละครสั้นนี้ด้วย Safari ช่วยให้ใช้งานได้มีประสิทธิภาพขึ้น และได้สีสันที่สมบูรณ์ขึ้น", safariHidden: "เมื่อเปิดหน้านี้ใน Safari แล้ว เว็บไซต์จะทำงานได้ตามปกติ", safariOpen: "เปิดด้วยเบราว์เซอร์ Safari" },
+      vi: { safariEyebrow: "VIVIA SHORTS", safariTitle: "Mở bằng Safari", safariBody: "Mở trang phim ngắn này bằng Safari giúp thao tác hiệu quả hơn và màu sắc đầy đủ hơn.", safariHidden: "Sau khi mở trang này bằng Safari, trang web có thể chạy bình thường.", safariOpen: "Mở bằng trình duyệt Safari" },
+      ja: { safariEyebrow: "VIVIA SHORTS", safariTitle: "Safari で開く", safariBody: "この短編ドラマのページは Safari で開くと操作がよりスムーズになり、色彩もより豊かに見えます。", safariHidden: "このページを Safari で開くと、サイトは正常に動作します。", safariOpen: "Safariブラウザで開く" },
+      ko: { safariEyebrow: "VIVIA SHORTS", safariTitle: "Safari에서 열기", safariBody: "이 단편 드라마 페이지를 Safari로 열면 조작이 더 원활하고 색감도 더 풍부합니다.", safariHidden: "이 페이지를 Safari에서 연 뒤에는 사이트가 정상적으로 작동합니다.", safariOpen: "Safari 브라우저로 열기" },
+      es: { safariEyebrow: "VIVIA SHORTS", safariTitle: "Abrir en Safari", safariBody: "Abrir esta página de dramas cortos en Safari permite un uso más eficaz y una imagen con colores más ricos.", safariHidden: "Cuando esta página se abre en Safari, el sitio puede funcionar con normalidad.", safariOpen: "Abrir con el navegador Safari" },
+      pt: { safariEyebrow: "VIVIA SHORTS", safariTitle: "Abrir no Safari", safariBody: "Abrir esta página de dramas curtos no Safari permite uma utilização mais eficaz e cores mais ricas.", safariHidden: "Depois de abrir esta página no Safari, o site pode funcionar normalmente.", safariOpen: "Abrir com o navegador Safari" },
+      fr: { safariEyebrow: "VIVIA SHORTS", safariTitle: "Ouvrir dans Safari", safariBody: "Ouvrir cette page de séries courtes dans Safari permet une utilisation plus efficace et un rendu des couleurs plus riche.", safariHidden: "Une fois cette page ouverte dans Safari, le site peut fonctionner normalement.", safariOpen: "Ouvrir avec le navigateur Safari" },
+      de: { safariEyebrow: "VIVIA SHORTS", safariTitle: "In Safari öffnen", safariBody: "Diese Kurzdrama-Seite in Safari zu öffnen macht die Bedienung wirksamer und die Farben kräftiger.", safariHidden: "Nachdem diese Seite in Safari geöffnet wurde, kann die Website normal laufen.", safariOpen: "Mit dem Safari-Browser öffnen" },
+      ru: { safariEyebrow: "VIVIA SHORTS", safariTitle: "Открыть в Safari", safariBody: "Если открыть эту страницу коротких драм в Safari, управлять ею удобнее, а цвета выглядят насыщеннее.", safariHidden: "После открытия этой страницы в Safari сайт может работать нормально.", safariOpen: "Открыть в браузере Safari" },
+      hi: { safariEyebrow: "VIVIA SHORTS", safariTitle: "Safari में खोलें", safariBody: "इस लघु ड्रामा पेज को Safari में खोलने से संचालन अधिक प्रभावी होता है और रंग अधिक समृद्ध दिखते हैं।", safariHidden: "इस पेज को Safari में खोलने के बाद वेबसाइट सामान्य रूप से चल सकती है।", safariOpen: "Safari ब्राउज़र से खोलें" },
+      ar: { safariEyebrow: "VIVIA SHORTS", safariTitle: "افتح في Safari", safariBody: "فتح صفحة الدراما القصيرة هذه في Safari يجعل الاستخدام أكثر فاعلية ويمنح الألوان مظهراً أغنى.", safariHidden: "بعد فتح هذه الصفحة في Safari، يمكن للموقع أن يعمل بشكل طبيعي.", safariOpen: "الفتح بمتصفح Safari" },
+      it: { safariEyebrow: "VIVIA SHORTS", safariTitle: "Apri in Safari", safariBody: "Aprire questa pagina di drammi brevi in Safari rende l'uso più efficace e i colori più ricchi.", safariHidden: "Dopo aver aperto questa pagina in Safari, il sito può funzionare normalmente.", safariOpen: "Apri con il browser Safari" },
+      tr: { safariEyebrow: "VIVIA SHORTS", safariTitle: "Safari'de aç", safariBody: "Bu kısa dizi sayfasını Safari'de açmak kullanımı daha etkili kılar ve renkleri daha zengin gösterir.", safariHidden: "Bu sayfa Safari'de açıldıktan sonra site normal şekilde çalışabilir.", safariOpen: "Safari tarayıcısıyla aç" },
+      nl: { safariEyebrow: "VIVIA SHORTS", safariTitle: "Openen in Safari", safariBody: "Deze pagina met korte drama's in Safari openen werkt effectiever en geeft rijkere kleuren.", safariHidden: "Nadat deze pagina in Safari is geopend, kan de site normaal werken.", safariOpen: "Openen met de Safari-browser" },
+      pl: { safariEyebrow: "VIVIA SHORTS", safariTitle: "Otwórz w Safari", safariBody: "Otwarcie tej strony krótkich dramatów w Safari ułatwia obsługę i daje bogatsze kolory.", safariHidden: "Po otwarciu tej strony w Safari witryna może działać normalnie.", safariOpen: "Otwórz w przeglądarce Safari" },
+      uk: { safariEyebrow: "VIVIA SHORTS", safariTitle: "Відкрити в Safari", safariBody: "Якщо відкрити цю сторінку коротких драм у Safari, користуватися нею зручніше, а кольори виглядають насиченіше.", safariHidden: "Після відкриття цієї сторінки в Safari сайт може працювати нормально.", safariOpen: "Відкрити в браузері Safari" },
+      sv: { safariEyebrow: "VIVIA SHORTS", safariTitle: "Öppna i Safari", safariBody: "Att öppna den här kortadrama-sidan i Safari gör användningen smidigare och färgerna fylligare.", safariHidden: "När den här sidan har öppnats i Safari kan webbplatsen fungera normalt.", safariOpen: "Öppna med Safari-webbläsaren" },
+      no: { safariEyebrow: "VIVIA SHORTS", safariTitle: "Åpne i Safari", safariBody: "Å åpne denne kort dramasiden i Safari gjør bruken mer effektiv og fargene rikere.", safariHidden: "Etter at denne siden er åpnet i Safari, kan nettstedet fungere normalt.", safariOpen: "Åpne med Safari-nettleseren" },
+      da: { safariEyebrow: "VIVIA SHORTS", safariTitle: "Åbn i Safari", safariBody: "At åbne denne side med korte dramaer i Safari gør brugen mere effektiv og farverne rigere.", safariHidden: "Når denne side er åbnet i Safari, kan sitet køre normalt.", safariOpen: "Åbn med Safari-browseren" },
+      fi: { safariEyebrow: "VIVIA SHORTS", safariTitle: "Avaa Safarissa", safariBody: "Tämän lyhytdraamasivun avaaminen Safarissa tekee käytöstä sujuvampaa ja väreistä täyteläisempiä.", safariHidden: "Kun tämä sivu on avattu Safarissa, sivusto voi toimia normaalisti.", safariOpen: "Avaa Safari-selaimella" },
+      cs: { safariEyebrow: "VIVIA SHORTS", safariTitle: "Otevřít v Safari", safariBody: "Otevření této stránky krátkých dramat v Safari zpříjemní ovládání a barvy budou sytější.", safariHidden: "Po otevření této stránky v Safari může web fungovat normálně.", safariOpen: "Otevřít v prohlížeči Safari" },
+      ro: { safariEyebrow: "VIVIA SHORTS", safariTitle: "Deschide în Safari", safariBody: "Deschiderea acestei pagini de drame scurte în Safari face utilizarea mai eficientă și culorile mai bogate.", safariHidden: "După deschiderea acestei pagini în Safari, site-ul poate funcționa normal.", safariOpen: "Deschide cu browserul Safari" },
+      hu: { safariEyebrow: "VIVIA SHORTS", safariTitle: "Megnyitás Safariban", safariBody: "Ha ezt a röviddráma-oldalt Safariban nyitja meg, a kezelés hatékonyabb, a színek pedig gazdagabbak.", safariHidden: "Miután ezt az oldalt Safariban megnyitotta, a webhely rendesen működhet.", safariOpen: "Megnyitás a Safari böngészővel" },
+      el: { safariEyebrow: "VIVIA SHORTS", safariTitle: "Άνοιγμα στο Safari", safariBody: "Το άνοιγμα αυτής της σελίδας σύντομων δραμάτων στο Safari κάνει τη χρήση πιο αποτελεσματική και τα χρώματα πιο πλούσια.", safariHidden: "Αφού ανοίξει αυτή η σελίδα στο Safari, ο ιστότοπος μπορεί να λειτουργεί κανονικά.", safariOpen: "Άνοιγμα με το πρόγραμμα περιήγησης Safari" },
+      he: { safariEyebrow: "VIVIA SHORTS", safariTitle: "פתיחה ב-Safari", safariBody: "פתיחת עמוד הדרמות הקצרות הזה ב-Safari מאפשרת שימוש יעיל יותר ומראה צבעים עשיר יותר.", safariHidden: "לאחר פתיחת העמוד ב-Safari, האתר יכול לפעול כרגיל.", safariOpen: "פתיחה בדפדפן Safari" },
+      fa: { safariEyebrow: "VIVIA SHORTS", safariTitle: "باز کردن در Safari", safariBody: "باز کردن این صفحه نمایش کوتاه در Safari استفاده را مؤثرتر می‌کند و رنگ‌ها را غنی‌تر نشان می‌دهد.", safariHidden: "پس از باز شدن این صفحه در Safari، سایت می‌تواند به‌طور عادی کار کند.", safariOpen: "باز کردن با مرورگر Safari" },
+      bn: { safariEyebrow: "VIVIA SHORTS", safariTitle: "Safari-তে খুলুন", safariBody: "এই স্বল্পদৈর্ঘ্য নাটকের পাতা Safari-তে খুললে ব্যবহার আরও কার্যকর হয় এবং রং আরও সমৃদ্ধ দেখায়।", safariHidden: "এই পাতা Safari-তে খোলার পর ওয়েবসাইট স্বাভাবিকভাবে চলতে পারে।", safariOpen: "Safari ব্রাউজার দিয়ে খুলুন" },
+      ur: { safariEyebrow: "VIVIA SHORTS", safariTitle: "Safari میں کھولیں", safariBody: "اس مختصر ڈرامہ صفحے کو Safari میں کھولنے سے استعمال زیادہ مؤثر ہوتا ہے اور رنگ زیادہ بھرپور نظر آتے ہیں۔", safariHidden: "اس صفحے کو Safari میں کھولنے کے بعد ویب سائٹ معمول کے مطابق چل سکتی ہے۔", safariOpen: "Safari براؤزر سے کھولیں" },
+      ta: { safariEyebrow: "VIVIA SHORTS", safariTitle: "Safari-யில் திறக்கவும்", safariBody: "இந்த குறும்படப் பக்கத்தை Safari-யில் திறந்தால் பயன்பாடு மிகவும் பயனுள்ளதாகவும் நிறங்கள் செழுமையாகவும் இருக்கும்.", safariHidden: "இந்தப் பக்கத்தை Safari-யில் திறந்த பிறகு தளம் இயல்பாக இயங்கும்.", safariOpen: "Safari உலாவியில் திறக்கவும்" },
+      fil: { safariEyebrow: "VIVIA SHORTS", safariTitle: "Buksan sa Safari", safariBody: "Ang pagbukas ng pahina ng maiikling drama na ito sa Safari ay mas epektibo at mas mayaman ang kulay.", safariHidden: "Pagkatapos buksan ang pahinang ito sa Safari, maaaring gumana nang normal ang site.", safariOpen: "Buksan gamit ang Safari browser" },
+      sw: { safariEyebrow: "VIVIA SHORTS", safariTitle: "Fungua katika Safari", safariBody: "Kufungua ukurasa huu wa tamthilia fupi katika Safari hufanya matumizi kuwa bora zaidi na rangi kuwa tajiri zaidi.", safariHidden: "Baada ya ukurasa huu kufunguliwa katika Safari, tovuti inaweza kufanya kazi kawaida.", safariOpen: "Fungua kwa kivinjari cha Safari" }
+    };
+
+    function safariText(key) {
+      const pack = SAFARI_I18N[currentLang] || SAFARI_I18N.en;
+      if (pack && pack[key]) return pack[key];
+      return SAFARI_I18N.en[key] || key;
+    }
     function t(key) {
+      if (String(key).indexOf("safari") === 0) return safariText(key);
       const pack = translations[currentLang] || translations.en;
       if (pack[key] != null && pack[key] !== "") return pack[key];
       if (translations.en[key] != null) return translations.en[key];
@@ -4086,16 +4159,73 @@
       }, (total + 1.2) * 1000);
     }
 
+    function isIPhoneSafari() {
+      const ua = navigator.userAgent || "";
+      if (!/iPhone/.test(ua)) return false;
+      if (/CriOS|FxiOS|EdgiOS|OPiOS|DuckDuckGo|YaBrowser|UCBrowser|MicroMessenger|QQ\/|Weibo|FBAN|FBAV|Instagram|Line\/|Twitter|Snapchat|GSA\/|musical_ly|Bytedance|TikTok|Alipay|DingTalk/.test(ua)) return false;
+      return /Safari/.test(ua) && /Version\//.test(ua);
+    }
+
+    function isAppleTouchDevice() {
+      const ua = navigator.userAgent || "";
+      if (/iPhone|iPad|iPod/.test(ua)) return true;
+      return navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
+    }
+
+    function safariSchemeUrl() {
+      const href = String(location.href || "");
+      if (/^https:\/\//i.test(href)) return "x-safari-https://" + href.slice(8);
+      if (/^http:\/\//i.test(href)) return "x-safari-http://" + href.slice(7);
+      return "";
+    }
+
+    function tryOpenSafari() {
+      if (isIPhoneSafari()) return;
+      const target = safariSchemeUrl();
+      if (!target || !isAppleTouchDevice()) return;
+      try { location.href = target; } catch (err) { /* stay on the popup if Safari cannot be opened */ }
+    }
+
+    function showSafariGate() {
+      const el = byId("safariGate");
+      if (!el) return;
+      el.hidden = false;
+      el.setAttribute("aria-hidden", "false");
+      lockScroll();
+      requestAnimationFrame(function () { el.classList.add("is-open"); });
+      const btn = byId("safariOpen");
+      if (btn) btn.focus();
+    }
     function init() {
       currentLang = initialLang();
       bind();
       bindAd();
       byId("introEnter").addEventListener("click", closeIntro);
       byId("noticeEnter").addEventListener("click", closeNotice);
+      byId("safariOpen").addEventListener("click", function () {
+        tryOpenSafari();
+      });
+      byId("safariGate").addEventListener("click", function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+      });
+      document.addEventListener("keydown", function (event) {
+        const gateEl = byId("safariGate");
+        if (!gateEl || gateEl.hidden || !gateEl.classList.contains("is-open")) return;
+        if (event.key === "Escape") {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+      }, true);
       applyI18n();
       watchClips(document);
       document.documentElement.classList.add("i18n-ready");
-      startAd();
+      if (isIPhoneSafari()) {
+        startAd();
+      } else {
+        showSafariGate();
+        tryOpenSafari();
+      }
       detectIp();
     }
 
